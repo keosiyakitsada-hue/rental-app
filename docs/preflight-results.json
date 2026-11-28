@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-28",
+  "project_ref": "hotmvdyexbhuygxhecjz",
+  "mode": "read-only",
+  "checks": [
+    {
+      "check_name": "room_property_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "tenant_room_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "invoice_tenant_room_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "meter_room_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "invoice_room_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "orphan_meter_readings",
+      "affected": 0
+    },
+    {
+      "check_name": "negative_rates",
+      "affected": 0
+    },
+    {
+      "check_name": "negative_rents",
+      "affected": 0
+    },
+    {
+      "check_name": "inconsistent_room_status",
+      "affected": 0
+    },
+    {
+      "check_name": "invalid_invoice_totals",
+      "affected": 0
+    },
+    {
+      "check_name": "invalid_meter_values_or_month",
+      "affected": 0
+    },
+    {
+      "check_name": "invalid_invoice_month",
+      "affected": 0
+    }
+  ]
+}
