@@ -78,13 +78,13 @@ test("staging owner completes property → room → tenant → invoice → parti
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toBeHidden();
   await page
-    .getByLabel("Properties", { exact: true })
+    .getByRole("combobox", { name: "Properties", exact: true })
     .selectOption({ label: marker });
   await page.goto("/rooms");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   dialog = page.getByRole("dialog");
   await dialog
-    .getByLabel("Properties", { exact: true })
+    .getByRole("combobox", { name: "Properties", exact: true })
     .selectOption({ label: marker });
   await dialog.getByLabel("Room number", { exact: true }).fill(marker);
   await dialog.getByLabel("Monthly rent", { exact: true }).fill("1000000");

@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useWorkspace, useTenants } from "../lib/workspace";
 import { useAuth } from "../lib/auth";
@@ -13,6 +13,7 @@ import {
   Empty,
   Notice,
   Language,
+  Brand,
 } from "../components/common";
 import { DataForm } from "../components/data-form";
 import { Button } from "../components/ui/button";
@@ -222,8 +223,52 @@ export function SubscriptionPage() {
   );
 }
 export function AdminPage() {
-  const { t } = useTranslation();
   const w = useWorkspace();
+  return <SubscriptionReview scope={w} />;
+}
+export function PlatformAdminPortal() {
+  const { t } = useTranslation();
+  const { session } = useAuth();
+  const cache = useQueryClient();
+  const [error, setError] = useState<unknown>(null);
+  return (
+    <div className="portal">
+      <header className="topbar">
+        <Brand />
+        <Language />
+        <Button
+          variant="outline"
+          onClick={async () => {
+            const { error } = await sb.auth.signOut();
+            if (error) setError(error);
+          }}
+        >
+          {t("Sign out")}
+        </Button>
+      </header>
+      <main className="content">
+        <h1>{t("Administration")}</h1>
+        {error != null && <ErrorBox error={error} />}
+        <SubscriptionReview
+          scope={{
+            userId: session!.user.id,
+            isAdmin: true,
+            refresh: () => {
+              void cache.invalidateQueries();
+            },
+          }}
+        />
+      </main>
+    </div>
+  );
+}
+function SubscriptionReview({
+  scope: w,
+}: {
+  scope: { userId: string; isAdmin: boolean; refresh: () => void };
+}) {
+  const { t } = useTranslation();
+  const [slips, setSlips] = useState<Record<string, string>>({});
   const [error, setError] = useState<unknown>(null),
     [pending, setPending] = useState("");
   const q = useQuery({
@@ -257,27 +302,41 @@ export function AdminPage() {
               </p>
             </div>
             <div className="actions">
-              <Button
-                variant="outline"
-                disabled={!!pending}
-                onClick={async () => {
-                  setPending(p.id);
-                  try {
-                    const r = await result(
-                      sb.storage
-                        .from("slips")
-                        .createSignedUrl(p.slip_path, 600),
-                    );
-                    window.open(r.signedUrl, "_blank", "noopener,noreferrer");
-                  } catch (e) {
-                    setError(e);
-                  } finally {
-                    setPending("");
-                  }
-                }}
-              >
-                {t("View slip")}
-              </Button>
+              {slips[p.id] ? (
+                <a
+                  className="btn btn-outline"
+                  href={slips[p.id]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("View slip")}
+                </a>
+              ) : (
+                <Button
+                  variant="outline"
+                  disabled={!!pending}
+                  onClick={async () => {
+                    setPending(p.id);
+                    try {
+                      const r = await result(
+                        sb.storage
+                          .from("slips")
+                          .createSignedUrl(p.slip_path, 600),
+                      );
+                      setSlips((current) => ({
+                        ...current,
+                        [p.id]: r.signedUrl,
+                      }));
+                    } catch (e) {
+                      setError(e);
+                    } finally {
+                      setPending("");
+                    }
+                  }}
+                >
+                  {t("View slip")}
+                </Button>
+              )}
               {["Approve", "Reject"].map((action) => (
                 <Button
                   key={action}

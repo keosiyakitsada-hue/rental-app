@@ -18,3 +18,7 @@
 Frontend ໃໝ່ຍັງບໍ່ໄດ້ deploy. ການທົດສອບ login/registration, Storage ແລະ workflow ຜ່ານ browser ຍັງຕ້ອງຢືນຢັນ. ຂັ້ນປິດວິທີອອກບິນເດີມຕ້ອງເຮັດພ້ອມກັບການປ່ຽນ frontend.
 
 Supabase advisors ບໍ່ພົບຄຳເຕືອນ anonymous definer ແບບເກົ່າແລ້ວ. ຍັງມີຄຳເຕືອນ authenticated definer ສຳລັບ RPC ທີ່ມີການກວດສິດ ແລະ [leaked-password protection ຍັງປິດຢູ່](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). ການຕັ້ງຄ່າ Auth ນີ້ບໍ່ໄດ້ປ່ຽນໃນ migration.
+
+## ຜົນກວດເພີ່ມເຕີມ
+
+ໄດ້ປັບ `20261128120229_homora_subscription_scope` ເພື່ອກັ້ນການກວດສະຖານະ subscription ຂ້າມອົງກອນ. ບໍ່ປ່ຽນຂໍ້ມູນທຸລະກິດ ແລະຍັງຮອງຮັບໜ້າເວັບເດີມ. ຜົນກວດລ່າສຸດຢູ່ [FINAL-VERIFICATION](FINAL-VERIFICATION.lo.md). SQL ປິດວິທີອອກບິນເດີມຖືກຍ້າຍໄປ `supabase/release/` ເພື່ອບໍ່ໃຫ້ db push ນຳໃຊ້ກ່ອນປ່ອຍ frontend ໃໝ່.

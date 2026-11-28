@@ -3,9 +3,11 @@ import path from "node:path";
 const files = await readdir("dist", { recursive: true });
 let checked = 0;
 for (const file of files) {
-  if (!/\.(js|html|json|css)$/.test(file)) continue;
+  if (!/\.(js|html|json|css|webmanifest)$/.test(file)) continue;
   const data = await readFile(path.join("dist", file), "utf8");
   checked++;
+  if (/LOCAL QA ONLY|@homora\.test|127\.0\.0\.1:54321/.test(data))
+    throw new Error(`Local QA configuration in ${file}`);
   if (/sb_secret_[A-Za-z0-9_-]{12,}/.test(data))
     throw new Error(`Secret key in ${file}`);
   for (const token of data.match(

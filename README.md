@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Release status: phase-one backend migration applied with explicit user authorization; frontend not deployed.** Phase two remains unapplied and browser/authentication integration acceptance remains pending. See [the current migration result](docs/PHASE-ONE-RESULT.lo.md). See [verification and remaining work](docs/VERIFICATION.md).
+**Release status: phase-one backend migration applied with explicit user authorization; frontend not deployed.** The subscription-scope privacy repair is also applied. The billing cutover remains unapplied; browser and hosted Auth acceptance remain pending. Local real-service integration passes. See [the current migration result](docs/PHASE-ONE-RESULT.lo.md). See [verification and remaining work](docs/VERIFICATION.md).
 
 ## Run locally
 
@@ -25,9 +25,9 @@ The UI defaults to Lao. The language switch, 240px/64px sidebar preference, orga
 
 ## Database compatibility and rollout
 
-The original backend is `rental_saas` (`hotmvdyexbhuygxhecjz`). Only schema/security metadata and aggregate integrity checks were read during this task; no live writes were made. An initial migration attempt was blocked. After the user explicitly authorized the phase-one tables/RPC/RLS/trigger changes, phase one was applied as version `20261128113248`. Existing business-table row counts are unchanged. Phase two remains pending. Metadata recovery references are available; no full database/Auth/Storage backup is claimed. Its migration history was empty at inspection time.
+The original backend is `rental_saas` (`hotmvdyexbhuygxhecjz`). Only schema/security metadata and aggregate integrity checks were read during this task; no live business records were changed. An initial migration attempt was blocked. After the user explicitly authorized the phase-one tables/RPC/RLS/trigger changes, phase one was applied as version `20261128113248`. Existing business-table row counts are unchanged. The follow-up `20261128120229_homora_subscription_scope` privacy repair is also applied. The billing cutover remains pending. Metadata recovery references are available; no full database/Auth/Storage backup is claimed. Its migration history was empty at inspection time.
 
-`supabase/migrations/20261128113248_homora_security_and_operations.sql` is an incremental migration over that existing schema. The separate `20261128113433_homora_atomic_billing_cutover.sql` revokes direct meter/invoice writes **only when the React frontend is released**. Do not apply that cutover while the legacy app is still the only frontend. The first migration preserves legacy billing calls, verified in the compatibility suite.
+`supabase/migrations/20261128113248_homora_security_and_operations.sql` is an incremental migration over that existing schema. The separate `supabase/release/20261128113433_homora_atomic_billing_cutover.sql` revokes direct meter/invoice writes **only when the React frontend is released**. Do not apply that cutover while the legacy app is still the only frontend. The first migration preserves legacy billing calls, verified in the compatibility suite.
 
 The incremental migration does **not** recreate existing business tables, delete records, reset a project or backfill fabricated payment history. It adds new modules, transaction RPCs, invitation access and security constraints. Phase one is installed on the existing backend; the React frontend can discover it through `homora_capabilities`. Other environments without phase one display explicit unavailable messages for those features.
 
@@ -45,7 +45,7 @@ The incremental migration does **not** recreate existing business tables, delete
 
 5. Configure staging Auth site URL, confirmation and recovery redirect allowlists for the exact app origin/base path, including `/reset` and `/invite`. Set its public URL/key in `.env` and rebuild. Enable production email delivery and leaked-password protection before commercial release; do not disable production email confirmation to make a test pass.
 6. Run all local checks and the staging browser suite. Verify owner A/B isolation with real staging sessions, staff invitations, tenant invitations, subscription slip uploads and admin review. The owner creates invitation links and shares them; HOMORA does not send invitation email automatically.
-7. Obtain explicit authorization before applying the migration to production or publishing the app. Coordinate frontend and backend releases: the migration intentionally removes direct invoice/meter writes, so the legacy frontend cannot continue generating invoices after that change. The React frontend uses transaction RPCs instead.
+7. Phase one and the subscription-scope repair are already authorized and applied. Obtain release authorization before publishing the frontend and applying the separate release cutover SQL. Coordinate these: the cutover removes direct invoice/meter writes, so the legacy frontend cannot continue generating invoices after that change. The React frontend uses transaction RPCs instead.
 
 The migration is forward-only and deliberately fails on incompatible schema drift. Do not rerun the entire SQL manually after it has been recorded as applied. For recovery, prefer a reviewed forward repair; restoring only the old frontend after this migration is not a complete rollback. Keep payment records created since rollout when planning recovery.
 
@@ -57,9 +57,12 @@ npm test
 npm run build
 npm run check:bundle
 npm run test:db        # Requires Docker and ripgrep; disposable PostgreSQL 17 only.
+npm run test:integration # Official Supabase CLI + Docker; local Auth/REST/Storage.
 ```
 
 The database test runner reconstructs the inspected public schema inside a new Docker container, applies the migration, tests synthetic fixtures under actual PostgreSQL roles/RLS, exercises simultaneous payment transactions and removes the container. It has no remote database connection string and does not touch Supabase production.
+
+The reproducible [local integration suite](integration/README.md) also starts real Supabase Auth, PostgREST, Storage and Mailpit. Its 13 tests cover real confirmed JWT sessions, recovery, A/B isolation, invitations, financial workflows, subscription upload/review and two React DOM journeys using real API responses. React DOM tests run in jsdom; they do not verify browser rendering or print output.
 
 Browser suite (requires a functioning preview/staging URL and an installed Playwright browser):
 
@@ -83,7 +86,9 @@ No hosting configuration or production deployment was changed. This app does not
 - `src/lib`: typed Supabase client, schema snapshot/extensions, auth, tenant-scoped query keys, financial helpers, preferences and i18next setup.
 - `src/components/ui`: shadcn-style Radix/CVA button and dialog primitives; `components.json` records the component setup.
 - `src/locales`: central Lao and English dictionaries.
-- `supabase/migrations`: proposed incremental migration, not applied to production.
+- `supabase/migrations`: incremental migrations already applied to the existing backend.
+- `supabase/release`: billing cutover SQL held for the coordinated frontend release.
+- `integration`: disposable local Supabase configuration and real-service integration tests.
 - `supabase/tests`: isolated PostgreSQL fixtures and acceptance cases.
 - `legacy/index.html`: unchanged original frontend source for reference. Original Git commit: `3a1baddfe0384d851b11b08f1215a3cfa2c3a8fc`.
 - `docs`: audit evidence, verification results and remaining release requirements.

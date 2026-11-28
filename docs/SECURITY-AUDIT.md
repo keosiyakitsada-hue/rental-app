@@ -48,3 +48,9 @@ The additive security/operations migration is separate from `20261128113433_homo
 ## Post-approval advisor verification
 
 After phase one was applied, Supabase advisors were rerun. Anonymous executable definer warnings are gone. The remaining findings are the intentionally deny-by-default `platform_admins` informational notice, 15 authenticated definer RPC notices (guarded business/helper APIs), and disabled leaked-password protection. See [definer-function review guidance](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) and [password protection configuration](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). The new live outsider role test passed. This does not replace hosted Auth/Storage/browser verification.
+
+## Follow-up: subscription helper privacy
+
+Real JWT integration tests identified that the original public `subscription_active(org)` helper disclosed another organization’s active/inactive boolean. Applied `20261128120229_homora_subscription_scope`: the public helper now requires membership or platform administration; a private unexposed lookup serves guarded invitation redemption and room enforcement. Client callers cannot execute that private helper. Both legacy billing compatibility and invitation redemption remain tested. No business rows changed.
+
+The final advisor review still reports 15 authenticated SECURITY DEFINER entrypoints (intentional guarded RPCs), the intentionally policy-free platform-admin table, and [disabled leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). These notices are documented rather than reported as cleared. Actual local GoTrue JWT/PostgREST/Storage tests pass; hosted Auth/browser acceptance remains pending.

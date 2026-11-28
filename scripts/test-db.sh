@@ -12,10 +12,11 @@ done
 docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/baseline.sql
 for migration in supabase/migrations/*.sql; do
  docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
- if [[ "$migration" == *homora_security_and_operations.sql ]]; then
+ if [[ "$migration" == *homora_security_and_operations.sql || "$migration" == *homora_subscription_scope.sql ]]; then
   docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/legacy-compatibility.sql
  fi
 done
+docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < supabase/release/20261128113433_homora_atomic_billing_cutover.sql
 # Commit synthetic fixtures inside this disposable container for concurrency checks.
 sed '$s/rollback;/commit;/' supabase/tests/acceptance.sql | docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1
 docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/concurrency.sql

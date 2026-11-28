@@ -10,7 +10,7 @@ import {
   useWorkspace,
   canAccess,
 } from "./lib/workspace";
-import { sb, result } from "./lib/supabase";
+import { sb, result, rpc } from "./lib/supabase";
 import { Shell } from "./components/shell";
 import { Loading, ErrorBox, Notice } from "./components/common";
 import { AuthPage, RegistrationPage, OnboardingPage } from "./pages/auth";
@@ -28,6 +28,7 @@ import {
   StaffPage,
   NotificationsPage,
   SettingsPage,
+  PlatformAdminPortal,
 } from "./pages/account";
 import { InvitationPage, TenantPortal } from "./pages/portal";
 const ReportsPage = lazy(() =>
@@ -97,6 +98,10 @@ function AuthenticatedApp() {
   const { session } = useAuth();
   const members = useMemberships(),
     cap = useCapabilities();
+  const admin = useQuery({
+    queryKey: ["admin", session!.user.id],
+    queryFn: () => rpc<boolean>("is_platform_admin"),
+  });
   const portal = useQuery({
     queryKey: ["tenant_access", session!.user.id],
     queryFn: () =>
@@ -106,16 +111,30 @@ function AuthenticatedApp() {
           .select("tenant_id")
           .eq("user_id", session!.user.id),
       ),
-    enabled: !!cap.data?.version && members.isSuccess && !members.data?.length,
+    enabled:
+      !!cap.data?.version &&
+      members.isSuccess &&
+      admin.isSuccess &&
+      !admin.data &&
+      !members.data?.length,
   });
   if (
     members.isPending ||
     cap.isPending ||
-    (!members.data?.length && !!cap.data?.version && portal.isPending)
+    admin.isPending ||
+    (!admin.data &&
+      !members.data?.length &&
+      !!cap.data?.version &&
+      portal.isPending)
   )
     return <Loading />;
-  if (members.error || cap.error || portal.error)
-    return <ErrorBox error={members.error || cap.error || portal.error} />;
+  if (members.error || cap.error || portal.error || admin.error)
+    return (
+      <ErrorBox
+        error={members.error || cap.error || portal.error || admin.error}
+      />
+    );
+  if (admin.data && !members.data?.length) return <PlatformAdminPortal />;
   if (members.data?.length) return <WorkspaceApp />;
   if (portal.data?.length) return <TenantPortal />;
   return <OnboardingPage />;

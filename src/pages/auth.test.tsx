@@ -117,4 +117,24 @@ describe("registration and bilingual authentication", () => {
       ),
     );
   });
+  it("allows an existing invited account to sign in with its legacy password", async () => {
+    auth.signInWithPassword.mockResolvedValue({
+      data: { session: null },
+      error: null,
+    });
+    render(
+      <MemoryRouter initialEntries={["/invite?token=test"]}>
+        <AuthPage mode="invite" />
+      </MemoryRouter>,
+    );
+    fill("Email", "invited@example.test");
+    fill("Password", "sixsix");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await waitFor(() =>
+      expect(auth.signInWithPassword).toHaveBeenCalledWith({
+        email: "invited@example.test",
+        password: "sixsix",
+      }),
+    );
+  });
 });

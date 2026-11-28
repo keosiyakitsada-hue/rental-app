@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-28",
+  "project": "hotmvdyexbhuygxhecjz",
+  "migration_history": [
+    {
+      "version": "20261128113248",
+      "name": "homora_security_and_operations"
+    },
+    {
+      "version": "20261128120229",
+      "name": "homora_subscription_scope"
+    }
+  ],
+  "original_counts_before": {
+    "plans": 3,
+    "rooms": 3,
+    "tenants": 0,
+    "invoices": 0,
+    "properties": 1,
+    "org_members": 1,
+    "organizations": 1,
+    "subscriptions": 1,
+    "meter_readings": 0,
+    "platform_admins": 1,
+    "payment_submissions": 0
+  },
+  "original_counts_after": {
+    "plans": 3,
+    "rooms": 3,
+    "tenants": 0,
+    "invoices": 0,
+    "properties": 1,
+    "org_members": 1,
+    "organizations": 1,
+    "subscriptions": 1,
+    "meter_readings": 0,
+    "platform_admins": 1,
+    "payment_submissions": 0
+  },
+  "preflight": [
+    {
+      "check_name": "room_property_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "tenant_room_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "invoice_tenant_room_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "meter_room_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "invoice_room_org_mismatches",
+      "affected": 0
+    },
+    {
+      "check_name": "orphan_meter_readings",
+      "affected": 0
+    },
+    {
+      "check_name": "negative_rates",
+      "affected": 0
+    },
+    {
+      "check_name": "negative_rents",
+      "affected": 0
+    },
+    {
+      "check_name": "inconsistent_room_status",
+      "affected": 0
+    },
+    {
+      "check_name": "invalid_invoice_totals",
+      "affected": 0
+    },
+    {
+      "check_name": "invalid_meter_values_or_month",
+      "affected": 0
+    },
+    {
+      "check_name": "invalid_invoice_month",
+      "affected": 0
+    }
+  ],
+  "business_counts_unchanged": true,
+  "billing_release_cutover_applied": false
+}

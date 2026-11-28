@@ -1,4 +1,12 @@
-import { useState, type ReactNode } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -7,7 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Building2, ShieldCheck, ArrowRight, Check } from "lucide-react";
 import { sb, rpc } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
-import { useCapabilities } from "../lib/workspace";
+import { queryKeys, useCapabilities } from "../lib/workspace";
 import { Brand, Language, ErrorBox, Notice } from "../components/common";
 import { Button } from "../components/ui/button";
 import { Dialog } from "../components/ui/dialog";
@@ -54,14 +62,27 @@ export function Field({
   error?: string;
 }) {
   const { t } = useTranslation();
+  const id = useId();
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<Record<string, unknown>>, {
+        "aria-labelledby": id,
+        "aria-invalid": Boolean(error),
+        "aria-describedby": error ? id + "-error" : undefined,
+      })
+    : children;
   return (
     <label className="field">
-      <span>{t(label)}</span>
-      {children}
-      {error && <small className="field-error">{t(error)}</small>}
+      <span id={id}>{t(label)}</span>
+      {control}
+      {error && (
+        <small id={id + "-error"} className="field-error" role="alert">
+          {t(error)}
+        </small>
+      )}
     </label>
   );
 }
+
 export function AuthPage({
   mode = "login",
 }: {
@@ -80,7 +101,14 @@ export function AuthPage({
       password:
         mode === "forgot"
           ? z.string()
-          : z.string().min(mode === "login" ? 1 : 8, "Minimum 8 characters"),
+          : z
+              .string()
+              .min(
+                register || mode === "reset" ? 8 : 1,
+                register || mode === "reset"
+                  ? "Minimum 8 characters"
+                  : "Required",
+              ),
       confirm: z.string(),
     })
     .refine((v) => mode !== "reset" || v.password === v.confirm, {
@@ -569,6 +597,7 @@ export function RegistrationPage() {
   );
 }
 export function OnboardingPage() {
+  const cache = useQueryClient();
   const { t } = useTranslation();
   const { session } = useAuth();
   const cap = useCapabilities();
@@ -608,7 +637,9 @@ export function OnboardingPage() {
           setError(null);
           try {
             await rpc("complete_onboarding", { p_details: v });
-            location.reload();
+            await cache.invalidateQueries({
+              queryKey: queryKeys.members(session!.user.id),
+            });
           } catch (e) {
             setError(e);
           } finally {

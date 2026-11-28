@@ -22,6 +22,9 @@ export function useMemberships() {
           .order("created_at"),
       ),
     enabled: !!session,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 60_000,
   });
 }
 export function useCapabilities() {

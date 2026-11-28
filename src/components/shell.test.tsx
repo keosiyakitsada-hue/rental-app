@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import "../lib/i18n";
+import i18n from "../lib/i18n";
+const state = vi.hoisted(() => ({ role: "owner" }));
+vi.mock("../lib/auth", () => ({
+  useAuth: () => ({
+    session: {
+      user: { id: "u", email: "owner@test.local", user_metadata: {} },
+    },
+  }),
+}));
+vi.mock("../lib/workspace", () => ({
+  useWorkspace: () => ({
+    role: state.role,
+    orgId: "o",
+    orgName: "Test organization",
+    propertyId: "",
+    properties: [],
+    members: [],
+    subscription: { status: "active", current_period_end: null },
+    isAdmin: false,
+  }),
+  canAccess: (path: string, role: string) =>
+    role === "owner" || ["dashboard", "rooms", "properties"].includes(path),
+}));
+vi.mock("../lib/supabase", () => ({ sb: { auth: { signOut: vi.fn() } } }));
+import { Shell } from "./shell";
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+beforeEach(async () => {
+  state.role = "owner";
+  await i18n.changeLanguage("en");
+  vi.stubGlobal("matchMedia", () => ({
+    matches: true,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+});
+describe("mobile navigation accessibility", () => {
+  it("makes a closed drawer inert and closes it with Escape while restoring body scrolling", () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Shell />
+      </MemoryRouter>,
+    );
+    const sidebar = document.querySelector(".sidebar")!;
+    expect(sidebar).toHaveAttribute("inert");
+    expect(sidebar).toHaveAttribute("aria-hidden", "true");
+    fireEvent.click(screen.getAllByRole("button", { name: "Open menu" })[0]);
+    expect(sidebar).not.toHaveAttribute("inert");
+    expect(sidebar).toHaveAttribute("aria-modal", "true");
+    expect(document.body.style.overflow).toBe("hidden");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(sidebar).toHaveAttribute("inert");
+    expect(document.body.style.overflow).toBe("");
+  });
+  it("does not include financial navigation for staff even in the closed drawer", () => {
+    state.role = "staff";
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Shell />
+      </MemoryRouter>,
+    );
+    expect(
+      screen.queryByRole("link", { name: "Billing", hidden: true }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Staff", hidden: true }),
+    ).not.toBeInTheDocument();
+  });
+});

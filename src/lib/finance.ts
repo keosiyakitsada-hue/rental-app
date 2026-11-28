@@ -5,10 +5,10 @@ import type { OperationRows } from "./schema";
 export function usePayments() {
   const w = useWorkspace();
   const invoices = useInvoices();
-  return useQuery({
-    queryKey: ["payments", w.userId, w.orgId, w.propertyId],
-    queryFn: async () => {
-      const all = await allRows((from, to) =>
+  const payments = useQuery({
+    queryKey: ["payments", w.userId, w.orgId],
+    queryFn: () =>
+      allRows((from, to) =>
         sb
           .from("payments")
           .select("*")
@@ -16,16 +16,26 @@ export function usePayments() {
           .order("received_at", { ascending: false })
           .order("id")
           .range(from, to),
-      );
-      if (!w.propertyId) return all;
-      const ids = new Set((invoices.data || []).map((i) => i.id));
-      return all.filter((p) => ids.has(p.invoice_id));
-    },
+      ),
     enabled:
       w.upgraded &&
       ["owner", "manager"].includes(w.role) &&
       (!w.propertyId || invoices.isSuccess),
   });
+  // Cache organization payments, then derive the property view from the current
+  // invoice set. A cached filtered result becomes stale after an invoice refetch.
+  const invoiceIds = new Set(
+    (invoices.data || []).map((invoice) => invoice.id),
+  );
+  return {
+    ...payments,
+    data: w.propertyId
+      ? payments.data?.filter((payment) => invoiceIds.has(payment.invoice_id))
+      : payments.data,
+    isPending:
+      payments.isPending || (Boolean(w.propertyId) && invoices.isPending),
+    error: payments.error || invoices.error,
+  };
 }
 export function invoiceBalance(
   invoice: { id: string; total_lak: number; status: string },

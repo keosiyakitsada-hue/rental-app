@@ -7,3 +7,6 @@ supabase/.temp/
 playwright-report/
 test-results/
 *.local
+
+integration/supabase/.temp/
+integration/supabase/.branches/

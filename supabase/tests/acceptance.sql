@@ -55,6 +55,8 @@ select public.create_invitation('10000000-0000-4000-8000-000000000001','unverifi
 insert into public.maintenance(org_id,property_id,title) values('10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','Test repair');
 select pg_temp.assert_true((select count(*) from public.notifications)=1,'maintenance creates owner notification');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+select pg_temp.assert_true(not public.subscription_active('10000000-0000-4000-8000-000000000001'),'B cannot probe A subscription');
+select pg_temp.assert_true(public.subscription_active('10000000-0000-4000-8000-000000000002'),'B can check own subscription');
 select pg_temp.assert_true((select count(*) from public.invoices)=0,'B cannot read A invoice');
 select pg_temp.assert_true((select count(*) from public.payments)=0,'B cannot read A receipts');
 select pg_temp.expect_error(format('select public.record_payment(%L,%L,1,%L,%L,%L)','10000000-0000-4000-8000-000000000001',:'invoice_a','cash','','50000000-0000-4000-8000-000000000003'),'B cannot pay A invoice');

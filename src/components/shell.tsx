@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import * as Tooltip from "@radix-ui/react-tooltip";
@@ -79,17 +79,58 @@ export function Shell() {
     ),
     [open, setOpen] = useState(false),
     [error, setError] = useState<unknown>(null);
+  const sidebar = useRef<HTMLElement>(null);
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia?.("(max-width:899px)").matches ?? false,
+  );
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const media = window.matchMedia("(max-width:899px)");
+    const change = () => setMobile(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
   useEffect(() => {
-    if (!open) return;
-    const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+    if (!open || !mobile) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const focusable = () =>
+      Array.from(
+        sidebar.current?.querySelectorAll<HTMLElement>(
+          'a[href],button:not([disabled]),select:not([disabled]),[tabindex="0"]',
+        ) || [],
+      ).filter((el) => el.getClientRects().length > 0);
+    focusable()[0]?.focus();
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      const first = items[0],
+        last = items[items.length - 1];
+      if (!first) return;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [open]);
+    document.addEventListener("keydown", keydown);
+    return () => {
+      document.removeEventListener("keydown", keydown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
+  }, [open, mobile]);
   const current = navigation
     .flatMap((g) => g.items)
     .find((i) => location.pathname.endsWith("/" + i.path));
@@ -114,7 +155,15 @@ export function Shell() {
             onClick={() => setOpen(false)}
           />
         )}
-        <aside className="sidebar" aria-label={t("Open menu")}>
+        <aside
+          ref={sidebar}
+          className="sidebar"
+          role={mobile ? "dialog" : undefined}
+          aria-modal={mobile && open ? true : undefined}
+          inert={mobile && !open}
+          aria-hidden={mobile && !open ? true : undefined}
+          aria-label={t("Open menu")}
+        >
           <div className="sidebar-brand">
             <Brand />
             <Button

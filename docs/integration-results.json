@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-28",
+  "environment": "disposable local Supabase, reconstructed application schema, synthetic fixtures only",
+  "clean_bootstrap": true,
+  "supabase_cli": "2.81.3",
+  "postgres_major": 17,
+  "checks": [
+    { "command": "npm test", "result": "PASS", "tests": 17, "files": 5 },
+    { "command": "npm run test:db", "result": "PASS", "checks": 69 },
+    {
+      "command": "HOMORA_SUPABASE_CLI=/tmp/homora-cli/supabase npm run test:integration",
+      "result": "PASS",
+      "tests": 13,
+      "files": 2
+    },
+    {
+      "command": "tsc --noEmit -p tsconfig.integration.json",
+      "result": "PASS"
+    },
+    { "command": "npm run build", "result": "PASS" },
+    { "command": "npm run check:bundle", "result": "PASS", "artifacts": 9 },
+    {
+      "command": "playwright test --list",
+      "result": "DISCOVERY ONLY",
+      "scenarios": 9
+    }
+  ],
+  "browser_execution": "BLOCKED: managed relay port 4173 not ready",
+  "hosted_auth_acceptance": "BLOCKED: published network configuration",
+  "frontend_deployment": "NOT DONE",
+  "local_service_role_in_frontend": false,
+  "api_mocks_in_integration_suite": false,
+  "react_test_renderer": "jsdom, not a browser"
+}
