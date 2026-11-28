@@ -44,3 +44,9 @@ New-backend features are explicitly unavailable until the additive migration is 
 ## Recovery from environment issues
 
 The npm registry was reachable. Installation initially failed because the default npm cache directory was not writable; using `/tmp/homora-npm-cache` resolved that. The newest Supabase CLI attempted a read-only home-directory write; a separately downloaded CLI 2.81.3 successfully created the migration. The CLI is not an app dependency, so a clean `npm ci` does not need its GitHub release downloader. The managed preview relay failure remains unresolved.
+
+## Source delivery and GitHub access
+
+Source changes are committed locally on `feat/homora-react-migration`. Pushing that branch returned HTTP 403: `Permission to keosiyakitsada-hue/rental-app.git denied to keosiyakitsada-hue`. The environment's GitHub access check returned installation-management URL `https://github.com/settings/installations/179212045`; repository selection/write access needs user review before retrying. No PR was created and no main branch was changed. The source ZIP is independently available in the chat.
+
+After the rejected live migration attempt, the original public-table row counts were compared with the pre-attempt values and were unchanged. Supabase still reports an empty migration history. The pre-change function metadata is preserved in `docs/backend-functions-before.sql`; this is a schema recovery reference, **not** a full recoverable database/storage/Auth backup.

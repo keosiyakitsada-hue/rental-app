@@ -36,3 +36,5 @@ npm run dev
 ອ່ານ `README.md` ສຳລັບຂັ້ນຕອນຕິດຕັ້ງ ແລະ `docs/VERIFICATION.md` ສຳລັບຜົນທົດສອບ/ລາຍການທີ່ຍັງຄ້າງ. ຫ້າມໃສ່ `service_role` ຫຼືກະແຈລັບໃນ frontend.
 
 ພາຍຫຼັງທ່ານໄດ້ອະນຸຍາດໃຊ້ຂໍ້ມູນຈິງ ແຕ່ລະບົບກວດອະນຸມັດອັດຕະໂນມັດປະຕິເສດ migration ເພາະມີການປ່ຽນສິດ API/RLS/triggers ແບບຖາວອນ ແລະຍັງຂາດການຢືນຢັນ backup ແລະອະນຸຍາດການປ່ຽນເຫຼົ່ານີ້ໂດຍກົງ. ຈຶ່ງບໍ່ມີການປ່ຽນຖານຂໍ້ມູນຈິງ. Migration ຖືກແຍກເປັນ 2 ຂັ້ນ; ຂັ້ນປິດການອອກບິນເດີມຈະໃຊ້ພ້ອມກັບ frontend ໃໝ່ເທົ່ານັ້ນ.
+
+ການ push branch `feat/homora-react-migration` ໄປ GitHub ບໍ່ສຳເລັດ (HTTP 403). ຕ້ອງເພີ່ມ repository `rental-app` ໃນສິດຂອງ Codex Connector ກ່ອນລອງໃໝ່. ຊອດໂຄດຖືກ commit ໃນເຄື່ອງ ແລະກຽມເປັນ ZIP ແລ້ວ. ຫຼັງຄຳສັ່ງ migration ຖືກປະຕິເສດ ຈຳນວນຂໍ້ມູນເດີມຍັງຄືເກົ່າ ແລະ migration history ຍັງວ່າງ.
