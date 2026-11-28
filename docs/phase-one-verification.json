@@ -1,0 +1,25 @@
+{
+  "project_ref": "hotmvdyexbhuygxhecjz",
+  "date": "2026-11-28",
+  "applied_version": "20261128113248",
+  "name": "homora_security_and_operations",
+  "cutover_applied": false,
+  "existing_row_counts_unchanged": true,
+  "verification": {
+    "capabilities": {
+      "version": 1
+    },
+    "public_tables": 21,
+    "new_payment_rows": 0,
+    "legacy_meter_insert": true,
+    "dangerous_api_grants": 0,
+    "legacy_invoice_insert": true,
+    "relationship_triggers": 10,
+    "public_tables_without_rls": 0,
+    "anonymous_can_generate_invoice": false,
+    "authenticated_can_generate_invoice": true,
+    "authenticated_can_read_invitation_tokens": false
+  },
+  "live_role_check": "Passed authenticated capability RPC, outsider RLS visibility and unauthorized mutation checks inside a rolled-back transaction.",
+  "integrity_checks": "All 12 preflight checks returned zero affected rows."
+}

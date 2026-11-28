@@ -1,6 +1,6 @@
 # Verification and release status
 
-Date: 2026-11-28. Workspace: `/workspace/homora`. Existing backend: `rental_saas`; untouched by migrations or business writes.
+Date: 2026-11-28. Workspace: `/workspace/homora`. Existing backend: `rental_saas`; phase one is now applied under explicit user authorization. Business-row counts remain unchanged; no test writes were persisted. See [the latest result](PHASE-ONE-RESULT.lo.md).
 
 ## Executed checks
 
@@ -50,3 +50,7 @@ The npm registry was reachable. Installation initially failed because the defaul
 Source changes are committed locally on `feat/homora-react-migration`. Pushing that branch returned HTTP 403: `Permission to keosiyakitsada-hue/rental-app.git denied to keosiyakitsada-hue`. The environment's GitHub access check returned installation-management URL `https://github.com/settings/installations/179212045`; repository selection/write access needs user review before retrying. No PR was created and no main branch was changed. The source ZIP is independently available in the chat.
 
 After the rejected live migration attempt, the original public-table row counts were compared with the pre-attempt values and were unchanged. Supabase still reports an empty migration history. The pre-change function metadata is preserved in `docs/backend-functions-before.sql`; this is a schema recovery reference, **not** a full recoverable database/storage/Auth backup.
+
+## Current live migration result
+
+The earlier blocker descriptions above are historical. The user explicitly authorized the exact phase-one tables/RPC/RLS/trigger changes, and `homora_security_and_operations` was applied as version `20261128113248`. Post-apply verification confirmed 21 public tables with RLS, zero dangerous API table grants, ten relationship triggers, guarded RPC execution, private invitation-token access denied, and retained legacy invoice/meter INSERT privileges. An authenticated outsider RLS/RPC test ran on the live backend inside a rolled-back transaction. All 12 integrity checks still return zero affected rows, and original business-table row counts match the pre-migration snapshot. The source filenames now match live history; the separate `20261128113433_homora_atomic_billing_cutover.sql` remains unapplied. Browser/Auth, frontend deployment and GitHub push blockers are unchanged.

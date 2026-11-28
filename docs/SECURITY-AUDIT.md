@@ -1,6 +1,6 @@
 # HOMORA backend security audit
 
-Inspected 2026-11-28. Source: original commit `3a1baddfe0384d851b11b08f1215a3cfa2c3a8fc`, generated Supabase types, live PostgreSQL catalog metadata, read-only aggregate preflight checks and Supabase security advisors. This is an audit and a proposed fix, not a claim that the live system has been secured.
+Inspected 2026-11-28. Source: original commit `3a1baddfe0384d851b11b08f1215a3cfa2c3a8fc`, generated Supabase types, live PostgreSQL catalog metadata, read-only aggregate preflight checks and Supabase security advisors. The audit below records the pre-change findings. Phase one has subsequently been applied and verified under explicit user authorization; see [the current result](PHASE-ONE-RESULT.lo.md). The separate cutover and other release requirements remain pending.
 
 ## Findings and proposed remediation
 
@@ -43,4 +43,8 @@ Run end-to-end tests with separate real staging owner A/B, manager, staff, tenan
 
 ## Rollout phases
 
-The additive security/operations migration is separate from `20261128111745_homora_atomic_billing_cutover.sql`. A real PostgreSQL compatibility case verifies that the original client can still write readings, invoices and paid status after phase one. During this transition, direct billing writes retain the original non-atomic behavior; the atomic-write enforcement acceptance is complete only after phase two accompanies the new frontend. Both phases together pass the local acceptance suite.
+The additive security/operations migration is separate from `20261128113433_homora_atomic_billing_cutover.sql`. A real PostgreSQL compatibility case verifies that the original client can still write readings, invoices and paid status after phase one. During this transition, direct billing writes retain the original non-atomic behavior; the atomic-write enforcement acceptance is complete only after phase two accompanies the new frontend. Both phases together pass the local acceptance suite.
+
+## Post-approval advisor verification
+
+After phase one was applied, Supabase advisors were rerun. Anonymous executable definer warnings are gone. The remaining findings are the intentionally deny-by-default `platform_admins` informational notice, 15 authenticated definer RPC notices (guarded business/helper APIs), and disabled leaked-password protection. See [definer-function review guidance](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) and [password protection configuration](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection). The new live outsider role test passed. This does not replace hosted Auth/Storage/browser verification.

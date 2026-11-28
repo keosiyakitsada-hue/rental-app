@@ -1,5 +1,5 @@
 -- Reviewed against rental_saas metadata on 2026-11-28. Additive, no business-data reset.
--- Apply only after backup and staging verification; NOT applied to production by this task.
+-- Phase one applied to rental_saas with explicit user authorization on 2026-11-28.
 begin;
 create schema if not exists homora_private;
 revoke all on schema homora_private from public, anon, authenticated;

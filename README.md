@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Release status: implementation prepared and locally tested; not production-ready yet.** The migration has not been applied to the live database, the site has not been deployed, and browser/authentication integration acceptance remains pending. See [verification and remaining work](docs/VERIFICATION.md).
+**Release status: phase-one backend migration applied with explicit user authorization; frontend not deployed.** Phase two remains unapplied and browser/authentication integration acceptance remains pending. See [the current migration result](docs/PHASE-ONE-RESULT.lo.md). See [verification and remaining work](docs/VERIFICATION.md).
 
 ## Run locally
 
@@ -25,11 +25,11 @@ The UI defaults to Lao. The language switch, 240px/64px sidebar preference, orga
 
 ## Database compatibility and rollout
 
-The original backend is `rental_saas` (`hotmvdyexbhuygxhecjz`). Only schema/security metadata and aggregate integrity checks were read during this task; no live writes were made. The user subsequently authorized real-data testing, but automatic approval review rejected the live migration because the exact security changes and a recoverable backup were not explicitly established. No settings or migrations were changed. Its migration history was empty at inspection time.
+The original backend is `rental_saas` (`hotmvdyexbhuygxhecjz`). Only schema/security metadata and aggregate integrity checks were read during this task; no live writes were made. An initial migration attempt was blocked. After the user explicitly authorized the phase-one tables/RPC/RLS/trigger changes, phase one was applied as version `20261128113248`. Existing business-table row counts are unchanged. Phase two remains pending. Metadata recovery references are available; no full database/Auth/Storage backup is claimed. Its migration history was empty at inspection time.
 
-`supabase/migrations/20261128104904_homora_security_and_operations.sql` is an incremental migration over that existing schema. The separate `20261128111745_homora_atomic_billing_cutover.sql` revokes direct meter/invoice writes **only when the React frontend is released**. Do not apply that cutover while the legacy app is still the only frontend. The first migration preserves legacy billing calls, verified in the compatibility suite.
+`supabase/migrations/20261128113248_homora_security_and_operations.sql` is an incremental migration over that existing schema. The separate `20261128113433_homora_atomic_billing_cutover.sql` revokes direct meter/invoice writes **only when the React frontend is released**. Do not apply that cutover while the legacy app is still the only frontend. The first migration preserves legacy billing calls, verified in the compatibility suite.
 
-The incremental migration does **not** recreate existing business tables, delete records, reset a project or backfill fabricated payment history. It adds new modules, transaction RPCs, invitation access and security constraints. Before it is applied, existing records remain readable; features requiring the new backend display an explicit unavailable message.
+The incremental migration does **not** recreate existing business tables, delete records, reset a project or backfill fabricated payment history. It adds new modules, transaction RPCs, invitation access and security constraints. Phase one is installed on the existing backend; the React frontend can discover it through `homora_capabilities`. Other environments without phase one display explicit unavailable messages for those features.
 
 1. Take a recoverable database backup and record the current frontend release.
 2. Prepare a separate staging project with the existing schema, required `basic` plan configuration and private `slips` storage bucket/policies. Export schema only with the Supabase CLI; do not copy tenant business data or production authentication records. Do not use `supabase/tests/baseline.sql` to initialize a real Supabase project: it contains minimal test-only auth stubs.
