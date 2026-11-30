@@ -2,7 +2,7 @@
 
 ## Hosting
 
-- The user's required production platform is Cloudflare Workers. On 2026-11-30 the user explicitly authorized creating a new HOMORA Worker because the previous Worker could not be identified. Proposed new Worker name: homora-rental-app; verify the Cloudflare account and avoid overwriting an unrelated existing Worker.
+- The user's required production platform is Cloudflare Workers. On 2026-11-30 the user explicitly authorized creating a new HOMORA Worker because the previous Worker could not be identified. Worker homora-rental-app is now deployed in account 8e72f6c12f63bb63128d59deb4fd4bcd. Production URL: https://homora-rental-app.keosiyakitsada.workers.dev. Preserve this identity; do not create another Worker.
 - Do not switch HOMORA to Vercel, Render, Sites or another provider without a new explicit instruction from the user to change providers.
 - Once the new HOMORA Worker is created, record and preserve its verified identity and URL. Do not deploy over another product's Worker.
 - The Vercel deployment on 2026-11-30 is historical and does not establish the intended hosting platform. Do not treat its READY state or HTTP 200 as proof of browser functionality.

@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "homora-rental-app",
+  "account_id": "8e72f6c12f63bb63128d59deb4fd4bcd",
   "compatibility_date": "2026-11-30",
   "workers_dev": true,
   "assets": {

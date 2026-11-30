@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-30",
+  "provider": "Cloudflare Workers",
+  "account_id": "8e72f6c12f63bb63128d59deb4fd4bcd",
+  "worker": "homora-rental-app",
+  "url": "https://homora-rental-app.keosiyakitsada.workers.dev",
+  "source_commit": "7c60fc9e3d66c3f32f500afd383ad654f46a0fae",
+  "version_id": "2d872377-1449-4547-a0f8-3ef0bcfe5b88",
+  "deployment_id": "c5ebc862-19c8-490c-b94b-0e4135704fc9",
+  "traffic_percentage": 100,
+  "workers_dev_enabled": true,
+  "new_assets_uploaded": 33,
+  "checks": {
+    "build": "PASS",
+    "bundle_scan": "PASS: 9 text artifacts",
+    "cloudflare_api_deployment": "PASS: HTTP 200",
+    "public_http_browser": "UNVERIFIED: exact Worker hostname blocked by managed network configuration",
+    "hosted_auth": "UNVERIFIED"
+  },
+  "business_rows_modified": false,
+  "other_workers_modified": false,
+  "billing_cutover_applied": false
+}

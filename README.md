@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Hosting target: Cloudflare Workers.** The user authorized a new HOMORA Worker on 2026-11-30. Cloudflare configuration, production build and Wrangler dry-run pass; the Worker has **not yet been created or deployed** because this environment has no Cloudflare authentication and its published network configuration blocks the Cloudflare API. See [Cloudflare deployment instructions](docs/CLOUDFLARE.lo.md). The earlier Vercel deployment is historical and is not the requested final hosting platform.
+**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Worker `homora-rental-app` was deployed on 2026-11-30; Cloudflare API confirms its deployed version receives 100% of traffic and workers.dev is enabled. [Deployment evidence](docs/CLOUDFLARE-DEPLOYED-2026-11-30.lo.md). Public browser/hosted Auth acceptance remains unverified because this managed environment does not allow the new hostname yet.
 
 ## Run locally
 

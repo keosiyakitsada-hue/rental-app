@@ -1,3 +1,5 @@
+> ສະຖານະລ່າສຸດ: Cloudflare Worker ຖືກສ້າງແລະ deploy ແລ້ວ. ເບິ່ງ [ຫຼັກຖານ deployment](CLOUDFLARE-DEPLOYED-2026-11-30.lo.md). ຂໍ້ມູນກ່ຽວກັບ token/network ທີ່ຍັງບໍ່ພ້ອມດ້ານລຸ່ມແມ່ນປະຫວັດກ່ອນ deploy.
+
 # HOMORA — Cloudflare Workers
 
 ວັນທີ 30/11/2026 ຜູ້ໃຊ້ອະນຸຍາດໃຫ້ສ້າງ Worker ໃໝ່ ເພາະຊອກ Worker ເດີມບໍ່ພົບ. ເປົ້າໝາຍແມ່ນ Cloudflare Workers; ບໍ່ແມ່ນ Vercel ຫຼື Sites.
