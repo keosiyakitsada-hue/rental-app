@@ -73,3 +73,28 @@ describe("mobile navigation accessibility", () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe("sidebar routing through Radix tooltip slots", () => {
+  it("preserves the layout class and exposes the active route", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Shell />
+      </MemoryRouter>,
+    );
+    const dashboard = screen
+      .getAllByRole("link", { name: "Dashboard" })
+      .find((link) => link.closest(".side-nav"))!;
+    expect(dashboard).toHaveClass("nav-item");
+    expect(dashboard).toHaveAttribute("aria-current", "page");
+    const rooms = screen
+      .getAllByRole("link", { name: "Rooms" })
+      .find((link) => link.closest(".side-nav"))!;
+    expect(rooms).toHaveClass("nav-item");
+    expect(rooms).not.toHaveAttribute("aria-current");
+  });
+});

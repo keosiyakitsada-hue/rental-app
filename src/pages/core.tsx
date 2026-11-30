@@ -1,3 +1,4 @@
+import { DashboardIntro } from "../components/dashboard-intro";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Pencil, DoorOpen, Building2, Users, Wallet } from "lucide-react";
@@ -576,6 +577,7 @@ export function DashboardPage() {
   ];
   return (
     <>
+      <DashboardIntro finance={finance} />
       <div className="kpi-grid">
         {kpis.map((k) => (
           <div key={k.name} className={"kpi " + k.color}>

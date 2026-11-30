@@ -7,6 +7,7 @@ import "@fontsource/noto-sans-lao/400.css";
 import "@fontsource/noto-sans-lao/600.css";
 import "@fontsource/noto-sans-lao/700.css";
 import "./styles.css";
+import "./glass.css";
 import App from "./app";
 import { AuthProvider } from "./lib/auth";
 const cache = new QueryClient({

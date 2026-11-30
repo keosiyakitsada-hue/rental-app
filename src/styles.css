@@ -582,12 +582,12 @@ textarea {
   background: #1c2a45;
   color: #dce6ff;
 }
-.nav-item.active {
+.nav-item[aria-current="page"] {
   background: linear-gradient(90deg, #34427480, #28395970);
   color: #bfcaff;
   border-color: #42527b80;
 }
-.nav-item.active svg {
+.nav-item[aria-current="page"] svg {
   color: #8da5ff;
 }
 .side-footer {

@@ -203,9 +203,7 @@ export function Shell() {
                       <NavLink
                         to={"/" + i.path}
                         aria-label={t(i.name)}
-                        className={({ isActive }) =>
-                          "nav-item " + (isActive ? "active" : "")
-                        }
+                        className="nav-item"
                       >
                         <i.icon size={19} />
                         <span className="side-label">{t(i.name)}</span>
@@ -306,7 +304,7 @@ export function Shell() {
               <Language />
             </div>
           </header>
-          <main id="main" className="content">
+          <main id="main" className="content" tabIndex={-1}>
             <div className="page-heading">
               <div>
                 <span className="eyebrow">{w.orgName}</span>
