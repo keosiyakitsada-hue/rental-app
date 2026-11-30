@@ -1,3 +1,5 @@
+> Latest release: [production deployment on 2026-11-30](DEPLOYMENT-2026-11-30.lo.md). Frontend now deployed; earlier deployment/push blockers below describe the pre-release verification state. Browser/hosted Auth limits and billing cutover remain outstanding.
+
 # Verification and release status
 
 Date: 2026-11-28. Workspace: `/workspace/homora`. Backend: `rental_saas` (`hotmvdyexbhuygxhecjz`). This is a verified implementation with outstanding release blockers, not a production-completion claim.

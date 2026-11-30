@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Release status: phase-one backend migration applied with explicit user authorization; frontend not deployed.** The subscription-scope privacy repair is also applied. The billing cutover remains unapplied; browser and hosted Auth acceptance remain pending. Local real-service integration passes. See [the current migration result](docs/PHASE-ONE-RESULT.lo.md). See [verification and remaining work](docs/VERIFICATION.md).
+**Release status: HOMORA frontend deployed to the existing Vercel rental-saas project on 2026-11-30.** [Production URL](https://rental-laos-app.vercel.app). See [deployment evidence and remaining limits](docs/DEPLOYMENT-2026-11-30.lo.md). The additive backend migrations are installed; the billing privilege cutover and hosted/browser acceptance remain pending.
 
 ## Run locally
 
@@ -78,7 +78,7 @@ Browser tests are included but **were not executed** in this environment because
 
 `npm run build` outputs `dist/`. Hosting needs HTTPS and an SPA fallback that serves `index.html` for app routes. To host at `/rental-app/`, build with `VITE_BASE_PATH=/rental-app/` and configure the same base in Auth redirect URLs. A regular static file host without fallback will return 404 when refreshing `/rooms`, `/reset` or `/invite`.
 
-No hosting configuration or production deployment was changed. This app does not require a frontend server secret. Reports load Recharts separately; React, Supabase and form dependencies have separate cacheable chunks. Noto Sans Lao is bundled locally instead of relying on font CDNs.
+Production deployment and Vercel build/SPA configuration are now installed; see the deployment report above. This app does not require a frontend server secret. Reports load Recharts separately; React, Supabase and form dependencies have separate cacheable chunks. Noto Sans Lao is bundled locally instead of relying on font CDNs.
 
 ## Source layout
 
