@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Release status: HOMORA frontend deployed to the existing Vercel rental-saas project on 2026-11-30.** [Production URL](https://rental-laos-app.vercel.app). See [deployment evidence and remaining limits](docs/DEPLOYMENT-2026-11-30.lo.md). The additive backend migrations are installed; the billing privilege cutover and hosted/browser acceptance remain pending.
+**Hosting target: Cloudflare Workers.** The user authorized a new HOMORA Worker on 2026-11-30. Cloudflare configuration, production build and Wrangler dry-run pass; the Worker has **not yet been created or deployed** because this environment has no Cloudflare authentication and its published network configuration blocks the Cloudflare API. See [Cloudflare deployment instructions](docs/CLOUDFLARE.lo.md). The earlier Vercel deployment is historical and is not the requested final hosting platform.
 
 ## Run locally
 

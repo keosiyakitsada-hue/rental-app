@@ -18,6 +18,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check:bundle
+      - run: npx wrangler deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: "false"
   database:
     runs-on: ubuntu-latest
     steps:
