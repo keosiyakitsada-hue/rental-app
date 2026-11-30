@@ -12,7 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Building2, ShieldCheck, ArrowRight, Check } from "lucide-react";
+import { ShieldCheck, ArrowRight, Check } from "lucide-react";
 import { sb, rpc } from "../lib/supabase";
 import { useAuth } from "../lib/auth";
 import { queryKeys, useCapabilities } from "../lib/workspace";
@@ -24,29 +24,22 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
     <div className="auth-shell">
-      <aside className="auth-story">
+      <header className="auth-site-header">
         <Brand />
+        <Language />
+      </header>
+      <section className="auth-story">
         <div>
-          <span className="eyebrow">HOMORA</span>
+          <span className="eyebrow">HOMORA · PROPERTY MANAGEMENT</span>
           <h1>{t("Your properties. One clear view.")}</h1>
           <p>{t("Manage your properties with clarity.")}</p>
-          <div className="house-art">
-            <Building2 size={180} strokeWidth={0.7} />
-          </div>
           <span className="trust">
             <ShieldCheck size={18} />
             {t("Eligible owners receive the existing 14-day trial.")}
           </span>
         </div>
-        <small>HOMORA · PROPERTY MANAGEMENT</small>
-      </aside>
+      </section>
       <main className="auth-main">
-        <header>
-          <div className="mobile-brand">
-            <Brand />
-          </div>
-          <Language />
-        </header>
         <div className="auth-form">{children}</div>
       </main>
     </div>

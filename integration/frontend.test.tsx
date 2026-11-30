@@ -36,13 +36,16 @@ function fill(
   });
 }
 function navigate(name: string) {
-  fireEvent.click(
-    within(document.querySelector(".side-nav") as HTMLElement).getByRole(
-      "link",
-      { name },
-    ),
-  );
+  const nav = document.querySelector(".top-nav") as HTMLElement;
+  const target = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a")).find(
+    (link) => link.getAttribute("aria-label") === name,
+  )!;
+  const dropdown = target.closest<HTMLElement>(".top-dropdown");
+  if (dropdown?.hidden)
+    fireEvent.click(dropdown.parentElement!.querySelector("button")!);
+  fireEvent.click(within(nav).getByRole("link", { name }));
 }
+
 async function modalSaved() {
   await waitFor(
     () => expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
@@ -88,12 +91,24 @@ describe("React UI connected to real local Supabase services", () => {
       { timeout: 15000 },
     );
     await verifyEmail(sb, `ui-owner-${marker}@homora.test`);
-    await screen.findByRole("heading", { name: "Complete setup" });
+    await screen.findByRole(
+      "heading",
+      { name: "Complete setup" },
+      { timeout: 15000 },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Complete setup" }));
     await screen.findByRole(
       "heading",
       { name: "Dashboard" },
       { timeout: 15000 },
+    );
+    await waitFor(() =>
+      expect(
+        within(document.querySelector(".top-nav") as HTMLElement).getByRole(
+          "link",
+          { name: "Dashboard" },
+        ),
+      ).toHaveAttribute("aria-current", "page"),
     );
     navigate("Properties");
     fireEvent.click(await screen.findByRole("button", { name: "Add" }));

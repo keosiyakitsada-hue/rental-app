@@ -47,7 +47,7 @@ describe("mobile navigation accessibility", () => {
         <Shell />
       </MemoryRouter>,
     );
-    const sidebar = document.querySelector(".sidebar")!;
+    const sidebar = document.querySelector(".workspace-navigation")!;
     expect(sidebar).toHaveAttribute("inert");
     expect(sidebar).toHaveAttribute("aria-hidden", "true");
     fireEvent.click(screen.getAllByRole("button", { name: "Open menu" })[0]);
@@ -74,7 +74,7 @@ describe("mobile navigation accessibility", () => {
   });
 });
 
-describe("sidebar routing through Radix tooltip slots", () => {
+describe("top navigation routing", () => {
   it("preserves the layout class and exposes the active route", () => {
     vi.stubGlobal("matchMedia", () => ({
       matches: false,
@@ -91,10 +91,39 @@ describe("sidebar routing through Radix tooltip slots", () => {
       .find((link) => link.closest(".side-nav"))!;
     expect(dashboard).toHaveClass("nav-item");
     expect(dashboard).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "Operations" }));
     const rooms = screen
       .getAllByRole("link", { name: "Rooms" })
       .find((link) => link.closest(".side-nav"))!;
     expect(rooms).toHaveClass("nav-item");
     expect(rooms).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("desktop dropdown interaction", () => {
+  it("opens permitted navigation and dismisses with Escape or an outside pointer", () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Shell />
+      </MemoryRouter>,
+    );
+    const trigger = screen.getByRole("button", { name: "Operations" });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.queryByRole("link", { name: "Rooms" }),
+    ).not.toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(screen.getByRole("link", { name: "Rooms" })).toBeVisible();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(document.body);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 });
