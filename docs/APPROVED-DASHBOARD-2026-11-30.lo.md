@@ -17,3 +17,7 @@
 - ກວດ React: hooks ບໍ່ຢູ່ໃນ condition, event listeners ມີ cleanup, ລິ້ງໃຊ້ NavLink, role gates ຄົງຢູ່, ກຣາຟ SVG ບໍ່ເພີ່ມ chart dependency ໃນ dashboard, loading/errors/empty states ຊັດເຈນ. ຮັກສາ print styling.
 
 ການກວດ browser ເທິງ public Worker origin ຍັງບໍ່ຢືນຢັນ ເພາະ environment network policy ບລັອກ hostname. Deployment receipt ຢືນຢັນໄດ້ສະເພາະ Cloudflare API ແລະ traffic version. ບໍ່ປ່ຽນ backend schema, RLS, business records ຫຼື Worker ຂອງໂຄງການອື່ນ.
+
+## Deployment
+
+Deploy ຂຶ້ນ Worker `homora-rental-app` ສຳເລັດຈາກ source `e26ab92`. Cloudflare API ຢືນຢັນ version `b1d15c99-1066-402a-ac8d-5948fc5de1af` ຮັບ traffic 100%. [Deployment receipt](approved-dashboard-deployment.json) ມີ version ກ່ອນໜ້າເພື່ອ rollback.
