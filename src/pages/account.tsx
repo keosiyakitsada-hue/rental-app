@@ -1,3 +1,5 @@
+import { readiness } from "../lib/operator";
+import { SupportInformation, SubscriptionPaymentInformation } from "./legal";
 import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -28,7 +30,8 @@ export function SubscriptionPage() {
   const [file, setFile] = useState<File | null>(null),
     [plan, setPlan] = useState(""),
     [error, setError] = useState<unknown>(null),
-    [pending, setPending] = useState(false);
+    [pending, setPending] = useState(false),
+    [recipientChecked, setRecipientChecked] = useState(false);
   const plans = useQuery({
     queryKey: ["plans", w.userId],
     queryFn: () => result(sb.from("plans").select("*").order("price_lak")),
@@ -49,7 +52,6 @@ export function SubscriptionPage() {
     return <ErrorBox error={plans.error || history.error} />;
   const paid = (plans.data || []).filter((p) => p.price_lak > 0),
     selected = paid.find((p) => p.id === plan) || paid[0];
-  const bank = import.meta.env.VITE_BANK_INFO as string | undefined;
   return (
     <>
       <Panel title={t("Subscription")}>
@@ -81,6 +83,7 @@ export function SubscriptionPage() {
               <strong>
                 {money(p.price_lak)} <small>{t("LAK")}</small>
               </strong>
+              {p.price_lak > 0 && <p>{t("30-day renewal per approval")}</p>}
               <p>
                 {p.max_rooms
                   ? `${p.max_rooms} ${t("Rooms")}`
@@ -91,21 +94,14 @@ export function SubscriptionPage() {
         </div>
       </Panel>
       <Panel title={t("Submit slip")}>
-        {!bank ? (
-          <Notice>
-            {t(
-              "Bank instructions have not been configured. Contact the platform owner.",
-            )}
-          </Notice>
-        ) : (
-          <p className="notice">{bank}</p>
-        )}
+        <SubscriptionPaymentInformation />
         {error != null && <ErrorBox error={error} />}
         <form
           onSubmit={async (e) => {
             e.preventDefault();
             setError(null);
-            if (!file || !selected || !bank) return;
+            if (!file || !selected || !readiness.payments || !recipientChecked)
+              return;
             setPending(true);
             try {
               if (
@@ -165,6 +161,7 @@ export function SubscriptionPage() {
               uploadRef.current = null;
               if (fileInput.current) fileInput.current.value = "";
               setFile(null);
+              setRecipientChecked(false);
               w.refresh();
             } catch (e) {
               setError(e);
@@ -176,9 +173,12 @@ export function SubscriptionPage() {
           <label className="field">
             <span>{t("Choose plan")}</span>
             <select
-              disabled={!paid.length}
+              disabled={pending || !paid.length || !readiness.payments}
               value={selected?.id || ""}
-              onChange={(e) => setPlan(e.target.value)}
+              onChange={(e) => {
+                setPlan(e.target.value);
+                setRecipientChecked(false);
+              }}
             >
               {paid.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -192,11 +192,37 @@ export function SubscriptionPage() {
             <input
               ref={fileInput}
               type="file"
+              disabled={!readiness.payments || pending}
               accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                setFile(e.target.files?.[0] || null);
+                setRecipientChecked(false);
+              }}
             />
           </label>
-          <Button disabled={pending || !file || !bank || !selected}>
+          {readiness.payments && (
+            <label className="consent-check">
+              <input
+                type="checkbox"
+                disabled={pending}
+                checked={recipientChecked}
+                onChange={(event) => setRecipientChecked(event.target.checked)}
+                required
+              />
+              {t(
+                "I checked the recipient and selected amount, and read the service and refund terms.",
+              )}
+            </label>
+          )}
+          <Button
+            disabled={
+              pending ||
+              !file ||
+              !readiness.payments ||
+              !selected ||
+              !recipientChecked
+            }
+          >
             {t("Submit slip")}
           </Button>
         </form>
@@ -707,6 +733,7 @@ export function SettingsPage() {
   const [saved, setSaved] = useState(false);
   return (
     <>
+      <SupportInformation />
       <Panel title={t("Profile")}>
         <p>{session?.user.email}</p>
         <DataForm

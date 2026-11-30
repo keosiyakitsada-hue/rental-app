@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-01",
+  "worker": "homora-rental-app",
+  "url": "https://homora-rental-app.keosiyakitsada.workers.dev",
+  "source_commit": "6f69be4600ffb91202f500d94a12f0fe2f9ae875",
+  "deployment_id": "23e0bd8c-bbc8-4792-99c9-73cae3617bea",
+  "version_id": "555490b9-1859-46d8-8c79-1fc1a83b29c8",
+  "traffic_percentage": 100,
+  "previous_version_id": "91f67308-2a9e-462a-8edf-8d890840146d",
+  "unit_component_tests_passed": 32,
+  "real_local_integration_tests_passed": 14,
+  "local_chromium": "PASS: public legal routes, mobile layout, unconfigured payment controls disabled",
+  "production_build": "PASS",
+  "bundle_scan": "PASS",
+  "wrangler_dry_run": "PASS",
+  "public_browser": "UNVERIFIED: environment network policy",
+  "commercial_policies": "DRAFT: operator identity, contact, refund/retention policy and bank details await user input",
+  "subscription_collection_ui": "DISABLED",
+  "database_schema_changed": false,
+  "business_records_changed": false,
+  "github_sync_method": "GitHub Git Data API after HTTPS git lacked credentials; verify source tree equality"
+}

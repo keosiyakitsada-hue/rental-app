@@ -10,7 +10,6 @@ const env = {
   VITE_SUPABASE_PUBLISHABLE_KEY: context.key,
   HOMORA_LOCAL_SERVICE_ROLE_KEY: context.serviceKey,
   HOMORA_LOCAL_MAIL_URL: context.mailUrl,
-  VITE_BANK_INFO: "LOCAL QA ONLY — no real transfers",
 };
 const run = spawnSync(
   process.execPath,

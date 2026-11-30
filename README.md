@@ -4,9 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Release `ed546f5` is deployed with 100% traffic confirmed by Cloudflare API. The approved dashboard exposes seven primary destinations, adds the original H/doorway identity, recorded-payment chart and actionable operational summaries. [UI changes and verification](docs/APPROVED-DASHBOARD-2026-11-30.lo.md), [deployment receipt](docs/approved-dashboard-deployment.json). Chromium verification uses disposable local Supabase; public-origin browser verification remains blocked by the environment network policy.
-
-Hover feedback now combines smooth scaling with white-background/dark-text inversion on interactive controls. [Details and browser evidence](docs/HOVER-EFFECTS-2026-11-30.lo.md), [latest deployment receipt](docs/hover-effects-deployment.json).
+**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Source release `6f69be4` adds public [Terms](https://homora-rental-app.keosiyakitsada.workers.dev/terms) and [Privacy](https://homora-rental-app.keosiyakitsada.workers.dev/privacy), detailed Lao/English drafts and recipient-confirmed subscription submission. Cloudflare confirms 100% traffic on the deployed version. Commercial policies remain drafts and the payment form remains disabled until the operator supplies the missing public business information. [Readiness and review copies](docs/LEGAL-READINESS-2026-12-01.lo.md), [deployment receipt](docs/legal-readiness-deployment.json). Local Chromium and real local Supabase flows are verified; public-origin browser verification remains blocked by the environment network policy. The approved dashboard, direct primary navigation and hover effects remain in place.
 
 ## Run locally
 
@@ -21,7 +19,7 @@ npm run dev
 
 The example contains the existing **public** project URL and publishable key, also retained as compatibility defaults. These are not privileged credentials. Never place a service-role key, secret key, database password or access token in a `VITE_` variable. Public keys rely on database authorization; frontend route guards alone do not secure data.
 
-`VITE_BANK_INFO` must contain verified receiving-bank instructions before subscription slip submission is enabled. The previous source had a placeholder account; no bank details have been invented.
+Public operator details, Lao refund/retention policies, legal review date and verified receiving account are configured in `src/config/operator.json`. Missing information keeps the subscription form disabled and the legal pages visibly in draft status. Legacy `VITE_BANK_INFO` no longer enables collection. [Configuration and remaining operator decisions](docs/LEGAL-READINESS-2026-12-01.lo.md).
 
 The UI defaults to Lao. The language switch, organization selection and per-organization property selection persist locally. Seven primary destinations remain visible on desktop and mobile. Secondary destinations use More, with role filtering and an accessible mobile drawer. Existing `rm_lang`, `rm_side` and `rm_org` preferences are read for compatibility. Supabase's existing session storage key is unchanged.
 

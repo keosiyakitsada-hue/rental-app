@@ -1,3 +1,4 @@
+import { LegalPage } from "./pages/legal";
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -102,6 +103,12 @@ function AuthenticatedApp() {
     queryKey: ["admin", session!.user.id],
     queryFn: () => rpc<boolean>("is_platform_admin"),
   });
+  const needsPortal =
+    !!cap.data?.version &&
+    members.isSuccess &&
+    admin.isSuccess &&
+    !admin.data &&
+    !members.data?.length;
   const portal = useQuery({
     queryKey: ["tenant_access", session!.user.id],
     queryFn: () =>
@@ -111,21 +118,13 @@ function AuthenticatedApp() {
           .select("tenant_id")
           .eq("user_id", session!.user.id),
       ),
-    enabled:
-      !!cap.data?.version &&
-      members.isSuccess &&
-      admin.isSuccess &&
-      !admin.data &&
-      !members.data?.length,
+    enabled: needsPortal,
   });
   if (
     members.isPending ||
     cap.isPending ||
     admin.isPending ||
-    (!admin.data &&
-      !members.data?.length &&
-      !!cap.data?.version &&
-      portal.isPending)
+    (needsPortal && portal.isPending)
   )
     return <Loading />;
   if (members.error || cap.error || portal.error || admin.error)
@@ -142,6 +141,10 @@ function AuthenticatedApp() {
 export default function App() {
   const auth = useAuth();
   const location = useLocation();
+  if (location.pathname === "/terms" || location.pathname === "/privacy")
+    return (
+      <LegalPage kind={location.pathname === "/terms" ? "terms" : "privacy"} />
+    );
   if (auth.loading) return <Loading />;
   if (auth.recovery) return <AuthPage mode="reset" />;
   if (location.pathname === "/forgot") return <AuthPage mode="forgot" />;

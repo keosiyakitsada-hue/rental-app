@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cleanup,
   fireEvent,
@@ -22,6 +22,24 @@ import {
   service,
   rpc,
 } from "./helpers";
+// Public business configuration is synthetic in local QA. API/Auth/Storage remain real.
+vi.mock("../src/config/operator.json", () => ({
+  default: {
+    legalName: "LOCAL QA operator",
+    contactEmail: "support@homora.test",
+    contactPhone: "",
+    address: "",
+    refundPolicy: { lo: "LOCAL QA policy", en: "LOCAL QA policy" },
+    retentionPolicy: { lo: "LOCAL QA retention", en: "LOCAL QA retention" },
+    legalApprovedOn: "2026-12-01",
+    bank: {
+      name: "LOCAL QA ONLY — no real transfers",
+      accountName: "LOCAL QA operator",
+      accountNumber: "TEST-ONLY",
+      verifiedOn: "2026-12-01",
+    },
+  },
+}));
 afterEach(async () => {
   cleanup();
   await sb.auth.signOut();
@@ -331,4 +349,107 @@ describe("React UI connected to real local Supabase services", () => {
       ).status,
     ).toBe("active");
   });
+  it("submits a correctly priced subscription slip only after recipient confirmation and renews for 30 days after review", async () => {
+    await i18n.changeLanguage("en");
+    const owner = await signup("ui-subscription-owner");
+    const org = await rpc<string>(owner.c, "complete_onboarding", {
+      p_details: {
+        full_name: "Subscription QA",
+        phone: "02055555555",
+        property_name: "Subscription QA " + marker,
+        country: "Laos",
+        province: "Test",
+        district: "Test",
+        property_type: "dormitory",
+        property_status: "operating",
+        planned_rooms: 1,
+        terms_accepted: true,
+      },
+    });
+    const cache = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={cache}>
+        <MemoryRouter>
+          <AuthProvider>
+            <App />
+          </AuthProvider>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("button", { name: "Sign in" });
+    fill("Email", owner.email);
+    fill("Password", password);
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    await screen.findByRole(
+      "heading",
+      { name: "Dashboard", level: 1 },
+      { timeout: 15000 },
+    );
+    await waitFor(() =>
+      expect(
+        within(
+          document.querySelector(".primary-navigation") as HTMLElement,
+        ).getByRole("link", { name: "Dashboard" }),
+      ).toHaveAttribute("aria-current", "page"),
+    );
+    navigate("Subscription");
+    const input = await screen.findByLabelText("Payment slip");
+    expect(screen.getByText("LOCAL QA ONLY — no real transfers")).toBeVisible();
+    const planId = (screen.getByLabelText("Choose plan") as HTMLSelectElement)
+      .value;
+    const plan = await success(
+      owner.c.from("plans").select("price_lak").eq("id", planId).single(),
+    );
+    const bytes = Uint8Array.from(
+      atob(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jK5kAAAAASUVORK5CYII=",
+      ),
+      (char) => char.charCodeAt(0),
+    );
+    fireEvent.change(input, {
+      target: {
+        files: [new File([bytes], "local-slip.png", { type: "image/png" })],
+      },
+    });
+    const submit = screen.getByRole("button", { name: "Submit slip" });
+    expect(submit).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: "I checked the recipient and selected amount, and read the service and refund terms.",
+      }),
+    );
+    expect(submit).toBeEnabled();
+    fireEvent.click(submit);
+    await screen.findByText("pending", { exact: true }, { timeout: 15000 });
+    const submission = await success(
+      owner.c
+        .from("payment_submissions")
+        .select("*")
+        .eq("org_id", org)
+        .single(),
+    );
+    expect(submission.amount_lak).toBe(plan.price_lak);
+    expect(submission.plan_id).toBe(planId);
+    const reviewer = await signup("ui-subscription-reviewer");
+    await success(
+      service.from("platform_admins").insert({ user_id: reviewer.id }),
+    );
+    const approvedAt = Date.now();
+    await rpc(reviewer.c, "approve_payment", { p_submission: submission.id });
+    const subscription = await success(
+      owner.c
+        .from("subscriptions")
+        .select("status,current_period_end")
+        .eq("org_id", org)
+        .single(),
+    );
+    expect(subscription.status).toBe("active");
+    expect(
+      Math.abs(
+        Date.parse(subscription.current_period_end!) - approvedAt - 30 * 864e5,
+      ),
+    ).toBeLessThan(10000);
+  }, 60000);
 });

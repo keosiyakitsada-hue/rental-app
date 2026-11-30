@@ -1,0 +1,15 @@
+{
+  "legalName": "",
+  "contactEmail": "",
+  "contactPhone": "",
+  "address": "",
+  "refundPolicy": { "lo": "", "en": "" },
+  "retentionPolicy": { "lo": "", "en": "" },
+  "legalApprovedOn": "",
+  "bank": {
+    "name": "",
+    "accountName": "",
+    "accountNumber": "",
+    "verifiedOn": ""
+  }
+}

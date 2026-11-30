@@ -1,3 +1,4 @@
+import { LegalLinks } from "../pages/legal";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -352,6 +353,9 @@ export function Shell() {
             </Notice>
           )}
           <Outlet key={w.orgId + ":" + w.propertyId} />
+          <footer className="workspace-legal-footer">
+            <LegalLinks />
+          </footer>
         </main>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { LegalText, LegalLinks } from "./legal";
 import {
   cloneElement,
   isValidElement,
@@ -42,6 +43,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <main className="auth-main">
         <div className="auth-form">{children}</div>
       </main>
+      <footer className="auth-legal-footer">
+        <LegalLinks />
+      </footer>
     </div>
   );
 }
@@ -261,25 +265,6 @@ const registrationSchema = z.object({
   terms: z.boolean().refine(Boolean, "Required"),
 });
 type Registration = z.infer<typeof registrationSchema>;
-export function LegalText({ kind }: { kind: "terms" | "privacy" }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Notice>
-        {t(
-          "Draft legal text: operator review required before commercial release.",
-        )}
-      </Notice>
-      <p>
-        {t(
-          kind === "terms"
-            ? "Use HOMORA only for properties you are authorized to manage. Keep your account secure. Subscription terms and support contacts must be provided by the operator."
-            : "HOMORA stores account, property, tenant and billing information in Supabase. Access depends on organization permissions. The operator must publish retention periods, contact details and applicable privacy rights before release.",
-        )}
-      </p>
-    </>
-  );
-}
 export function RegistrationPage() {
   const { t } = useTranslation();
   const [step, setStep] = useState(0),

@@ -68,6 +68,26 @@ export async function verifyEmail(
       const token = link.searchParams.get("token");
       if (!token) continue;
       await success(c.auth.verifyOtp({ token_hash: token, type }));
+      // Auth and PostgREST containers can straddle an iat second boundary.
+      // Wait only for that known local clock skew; surface every other API error.
+      const acceptedBy = Date.now() + 5000;
+      while (true) {
+        const session = await success(c.auth.getSession());
+        const probe = await fetch(url + "/rest/v1/profiles?select=id&limit=1", {
+          headers: {
+            apikey: key,
+            Authorization: "Bearer " + session.session!.access_token,
+          },
+        });
+        if (probe.ok) break;
+        const error = (await probe.json()) as { message: string };
+        if (
+          !error.message?.includes("JWT issued at future") ||
+          Date.now() >= acceptedBy
+        )
+          throw new Error(error.message);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, 200));

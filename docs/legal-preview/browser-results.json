@@ -1,0 +1,46 @@
+{
+  "backend": "disposable local Supabase",
+  "public_routes": [
+    {
+      "route": "terms",
+      "width": 1440,
+      "public": true,
+      "overflow": false
+    },
+    {
+      "route": "privacy",
+      "width": 1440,
+      "public": true,
+      "overflow": false
+    },
+    {
+      "route": "terms",
+      "width": 390,
+      "public": true,
+      "overflow": false
+    },
+    {
+      "route": "privacy",
+      "width": 390,
+      "public": true,
+      "overflow": false
+    },
+    {
+      "route": "terms",
+      "width": 320,
+      "public": true,
+      "overflow": false
+    },
+    {
+      "route": "privacy",
+      "width": 320,
+      "public": true,
+      "overflow": false
+    }
+  ],
+  "authenticated_privacy": "PASS",
+  "unconfigured_upload_and_submit": "DISABLED",
+  "unverified_recipient": "NOT DISPLAYED",
+  "page_errors": [],
+  "public_origin": "UNVERIFIED: environment network policy"
+}

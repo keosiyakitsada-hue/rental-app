@@ -10,6 +10,7 @@ import "./styles.css";
 import "./glass.css";
 import "./top-navigation.css";
 import "./hover-effects.css";
+import "./legal.css";
 import App from "./app";
 import { AuthProvider } from "./lib/auth";
 const cache = new QueryClient({

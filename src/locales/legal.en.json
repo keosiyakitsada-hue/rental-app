@@ -1,0 +1,46 @@
+{
+  "terms": [
+    {
+      "title": "Service scope",
+      "body": "HOMORA records and manages properties, rooms, tenants, contracts, invoices and payments. You must be authorized to manage the property and information you enter. Recording a payment does not transfer money through HOMORA; managers must check actual receipt of funds."
+    },
+    {
+      "title": "Accounts and permissions",
+      "body": "Organization owners invite managers, staff and tenants with defined permissions. Keep passwords secure and do not share accounts. Owners should revoke access when staff leave. Tenant access is limited to records linked to their access rights."
+    },
+    {
+      "title": "HOMORA subscription payments",
+      "body": "Package prices and room limits appear on the Subscription page. Check the recipient, account and amount before transferring. Submitting a slip requests manual review; it does not renew access until approved by a platform administrator. Approval adds 30 days to an unexpired paid subscription end date, or to the approval time if expired. There is no automatic debit. These fees are separate from rent paid to property owners."
+    },
+    {
+      "title": "Expiry and stopping use",
+      "body": "When a subscription expires, business record creation and changes are restricted; viewing still depends on account permissions. Non-renewal is not a data deletion request. There is currently no self-service account closure or complete data export button. These requests require coordination with the operator."
+    },
+    {
+      "title": "Accuracy and interruptions",
+      "body": "Managers must check rent, utility rates, meter readings and actual payments before issuing documents. Maintenance or interruptions may occur; no service-level agreement or response deadline has been published. If an amount is wrong, stop relying on that document and report the issue. These terms do not remove rights provided by applicable law."
+    }
+  ],
+  "privacy": [
+    {
+      "title": "Information and purposes",
+      "body": "The app stores account email, names, phone numbers, organization/property/room information, tenants, contracts, reservations, meter readings, invoices, payments, deposits, expenses, maintenance and uploaded subscription slips. These support authentication, rental management, billing, reports and subscription review. Managers should collect only necessary information and inform tenants before entering it."
+    },
+    {
+      "title": "Who can access information",
+      "body": "Owners and managers access organization information according to permissions. Staff have limited access; tenants see records linked to them. Platform administrators review subscription information and slips within their permissions. Authorized backend operators may access information for operations or troubleshooting; the data should not be considered inaccessible to all backend administrators."
+    },
+    {
+      "title": "Infrastructure providers",
+      "body": "The website is served through Cloudflare Workers. Supabase provides authentication, database and slip storage. These providers may process technical information and access logs according to service configuration. This draft does not claim that information is stored in Laos."
+    },
+    {
+      "title": "Browser storage",
+      "body": "The browser stores your sign-in session and language/organization/property preferences to operate the app. Signing out does not delete business information from the database. Sign out when using shared devices."
+    },
+    {
+      "title": "Correction, copy and deletion requests",
+      "body": "Contact the property owner or manager first about rental information. Requests for correction, a copy or deletion can be reviewed through the published operator contact, with identity and organization authority verification where needed. There is no complete self-service export or account deletion, and expiry does not automatically delete records. Financial records may need to be retained under applicable obligations; a request does not mean every record can be immediately erased."
+    }
+  ]
+}
