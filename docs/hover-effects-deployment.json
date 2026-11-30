@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-30",
+  "worker": "homora-rental-app",
+  "url": "https://homora-rental-app.keosiyakitsada.workers.dev",
+  "source_commit": "ed546f5098180106f2c1875f484b40bc9fe08f7b",
+  "deployment_id": "59d57e01-c114-402a-9f95-69261c37ea80",
+  "version_id": "91f67308-2a9e-462a-8edf-8d890840146d",
+  "traffic_percentage": 100,
+  "previous_version_id": "b1d15c99-1066-402a-ac8d-5948fc5de1af",
+  "hover_categories_verified": 7,
+  "keyboard_focus": "PASS",
+  "reduced_motion": "PASS",
+  "local_chromium_viewport_widths": [
+    1440,
+    1100,
+    1099,
+    768,
+    390,
+    320
+  ],
+  "production_build": "PASS",
+  "bundle_scan": "PASS",
+  "wrangler_dry_run": "PASS",
+  "public_browser": "UNVERIFIED: environment network policy blocks public origin",
+  "database_schema_changed": false,
+  "business_records_changed": false
+}

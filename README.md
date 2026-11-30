@@ -4,7 +4,9 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Release `e26ab92` is deployed with 100% traffic confirmed by Cloudflare API. The approved dashboard exposes seven primary destinations, adds the original H/doorway identity, recorded-payment chart and actionable operational summaries. [UI changes and verification](docs/APPROVED-DASHBOARD-2026-11-30.lo.md), [deployment receipt](docs/approved-dashboard-deployment.json). Chromium verification uses disposable local Supabase; public-origin browser verification remains blocked by the environment network policy.
+**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Release `ed546f5` is deployed with 100% traffic confirmed by Cloudflare API. The approved dashboard exposes seven primary destinations, adds the original H/doorway identity, recorded-payment chart and actionable operational summaries. [UI changes and verification](docs/APPROVED-DASHBOARD-2026-11-30.lo.md), [deployment receipt](docs/approved-dashboard-deployment.json). Chromium verification uses disposable local Supabase; public-origin browser verification remains blocked by the environment network policy.
+
+Hover feedback now combines smooth scaling with white-background/dark-text inversion on interactive controls. [Details and browser evidence](docs/HOVER-EFFECTS-2026-11-30.lo.md), [latest deployment receipt](docs/hover-effects-deployment.json).
 
 ## Run locally
 
