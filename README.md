@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Worker `homora-rental-app` was deployed on 2026-11-30; Cloudflare API confirms its deployed version receives 100% of traffic and workers.dev is enabled. [Deployment evidence](docs/CLOUDFLARE-DEPLOYED-2026-11-30.lo.md). Public browser/hosted Auth acceptance remains unverified because this managed environment does not allow the new hostname yet.
+**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). The React glass UI and sidebar layout fix were deployed on 2026-11-30 from commit `532bc2a`; Cloudflare API confirms 100% traffic on the new version. [UI changes and verification](docs/GLASS-UI-2026-11-30.lo.md), [deployment receipt](docs/glass-ui-deployment.json). Managed preview and public browser verification remain blocked by environment infrastructure/network policy.
 
 ## Run locally
 
