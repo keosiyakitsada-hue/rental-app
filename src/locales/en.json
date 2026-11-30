@@ -203,5 +203,21 @@
   "Confirm revoke access?": "Confirm revoke access?",
   "Your property workspace": "Your property workspace",
   "A clear view of your rooms, tenants and rental income.": "A clear view of your rooms, tenants and rental income.",
-  "Main navigation": "Main navigation"
+  "Main navigation": "Main navigation",
+  "More": "More",
+  "Recorded payments over six months": "Recorded payments over six months",
+  "View monthly amounts": "View monthly amounts",
+  "Recorded payments only, including partial payments. Laos time.": "Recorded payments only, including partial payments. Laos time.",
+  "No recorded payments in this period.": "No recorded payments in this period.",
+  "Unpaid invoices": "Unpaid invoices",
+  "Contracts ending within 30 days": "Contracts ending within 30 days",
+  "Open maintenance": "Open maintenance",
+  "Recorded payments this month": "Recorded payments this month",
+  "Add tenant": "Add tenant",
+  "Recorded rental income": "Recorded rental income",
+  "Room occupancy": "Room occupancy",
+  "Other room statuses": "Other room statuses",
+  "No rooms yet. Add your first property and rooms to get started.": "No rooms yet. Add your first property and rooms to get started.",
+  "Needs attention": "Needs attention",
+  "View all": "View all"
 }

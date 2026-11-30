@@ -50,7 +50,7 @@ describe("mobile navigation accessibility", () => {
     const sidebar = document.querySelector(".workspace-navigation")!;
     expect(sidebar).toHaveAttribute("inert");
     expect(sidebar).toHaveAttribute("aria-hidden", "true");
-    fireEvent.click(screen.getAllByRole("button", { name: "Open menu" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "More" })[0]);
     expect(sidebar).not.toHaveAttribute("inert");
     expect(sidebar).toHaveAttribute("aria-modal", "true");
     expect(document.body.style.overflow).toBe("hidden");
@@ -75,6 +75,27 @@ describe("mobile navigation accessibility", () => {
 });
 
 describe("top navigation routing", () => {
+  it("exposes all seven primary destinations on mobile without opening More", () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <Shell />
+      </MemoryRouter>,
+    );
+    for (const name of [
+      "Dashboard",
+      "Properties",
+      "Rooms",
+      "Tenants",
+      "Billing",
+      "Payments",
+      "Reports",
+    ]) {
+      const link = screen.getByRole("link", { name });
+      expect(link.closest(".primary-links")).not.toBeNull();
+      expect(link.closest("[hidden],[inert]")).toBeNull();
+    }
+  });
+
   it("preserves the layout class and exposes the active route", () => {
     vi.stubGlobal("matchMedia", () => ({
       matches: false,
@@ -91,7 +112,6 @@ describe("top navigation routing", () => {
       .find((link) => link.closest(".side-nav"))!;
     expect(dashboard).toHaveClass("nav-item");
     expect(dashboard).toHaveAttribute("aria-current", "page");
-    fireEvent.click(screen.getByRole("button", { name: "Operations" }));
     const rooms = screen
       .getAllByRole("link", { name: "Rooms" })
       .find((link) => link.closest(".side-nav"))!;
@@ -112,13 +132,13 @@ describe("desktop dropdown interaction", () => {
         <Shell />
       </MemoryRouter>,
     );
-    const trigger = screen.getByRole("button", { name: "Operations" });
+    const trigger = screen.getByRole("button", { name: "More" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(
-      screen.queryByRole("link", { name: "Rooms" }),
+      screen.queryByRole("link", { name: "Contracts" }),
     ).not.toBeInTheDocument();
     fireEvent.click(trigger);
-    expect(screen.getByRole("link", { name: "Rooms" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Contracts" })).toBeVisible();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "false");

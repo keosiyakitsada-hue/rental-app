@@ -20,7 +20,6 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronRight,
   ChevronDown,
 } from "lucide-react";
 import { sb } from "../lib/supabase";
@@ -151,12 +150,24 @@ export function Shell() {
   const current = navigation
     .flatMap((g) => g.items)
     .find((i) => location.pathname.endsWith("/" + i.path));
-  const groups = navigation
-    .map((g) => ({
-      ...g,
-      items: g.items.filter((i) => canAccess(i.path, w.role, w.isAdmin)),
-    }))
-    .filter((g) => g.items.length);
+  const permitted = navigation
+    .flatMap((group) => group.items)
+    .filter((item) => canAccess(item.path, w.role, w.isAdmin));
+  const primaryPaths = [
+    "dashboard",
+    "properties",
+    "rooms",
+    "tenants",
+    "billing",
+    "payments",
+    "reports",
+  ];
+  const primary = primaryPaths.flatMap((path) =>
+    permitted.filter((item) => item.path === path),
+  );
+  const secondary = permitted.filter(
+    (item) => !primaryPaths.includes(item.path),
+  );
   const username =
     session?.user.user_metadata.full_name || session?.user.email || "?";
   const links = (items: (typeof navigation)[number]["items"]) =>
@@ -184,82 +195,35 @@ export function Shell() {
         {t("Overview")}
       </a>
       <header className="workspace-header">
-        {open && (
-          <button
-            className="scrim"
-            aria-label={t("Close menu")}
-            onClick={() => setOpen(false)}
-          />
-        )}
-
         <NavLink to="/dashboard" className="brand-home" aria-label="HOMORA">
           <Brand />
         </NavLink>
-        <aside
-          ref={menu}
-          className="workspace-navigation"
-          role={mobile ? "dialog" : undefined}
-          aria-modal={mobile && open ? true : undefined}
-          inert={mobile && !open}
-          aria-hidden={mobile && !open ? true : undefined}
-          aria-label={t("Main navigation")}
-        >
-          <div className="mobile-menu-heading">
-            <Brand />
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t("Close menu")}
-              onClick={() => setOpen(false)}
-            >
-              <X size={20} />
-            </Button>
-          </div>
-          <nav className="side-nav top-nav" aria-label={t("Main navigation")}>
-            {groups.map((g, index) => (
-              <div className="top-nav-group" key={g.group}>
-                {g.group === "Overview" ? (
-                  links(g.items)
-                ) : (
-                  <>
-                    <button
-                      className={
-                        "top-nav-trigger " +
-                        (g.items.some((i) => current?.path === i.path)
-                          ? "current-group"
-                          : "")
-                      }
-                      aria-expanded={activeGroup === g.group}
-                      aria-controls={`top-menu-${index}`}
-                      onClick={() =>
-                        setActiveGroup(activeGroup === g.group ? null : g.group)
-                      }
-                    >
-                      {t(g.group)}
-                      <ChevronDown size={15} />
-                    </button>
-                    <div
-                      className="top-dropdown"
-                      id={`top-menu-${index}`}
-                      hidden={activeGroup !== g.group}
-                      onBlur={(event) => {
-                        if (
-                          !mobile &&
-                          !event.currentTarget.parentElement?.contains(
-                            event.relatedTarget as Node,
-                          )
-                        )
-                          setActiveGroup(null);
-                      }}
-                    >
-                      {links(g.items)}
-                    </div>
-                  </>
-                )}
-              </div>
+        <div className="context-switches">
+          <select
+            aria-label={t("Organization")}
+            value={w.orgId}
+            onChange={(e) => w.setOrgId(e.target.value)}
+          >
+            {w.members.map((m) => (
+              <option key={m.org_id} value={m.org_id}>
+                {m.organizations?.name}
+              </option>
             ))}
-          </nav>
-        </aside>
+          </select>
+          <select
+            className="property-switch"
+            aria-label={t("Properties")}
+            value={w.propertyId}
+            onChange={(e) => w.setPropertyId(e.target.value)}
+          >
+            <option value="">{t("All properties")}</option>
+            {w.properties.map((p) => (
+              <option value={p.id} key={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="header-account">
           <Language />
           <span className="header-user" title={username}>
@@ -277,51 +241,91 @@ export function Shell() {
           >
             <LogOut size={18} />
           </Button>
+        </div>
+      </header>
+      <div className="primary-navigation">
+        {open && (
+          <button
+            className="scrim"
+            aria-label={t("Close menu")}
+            onClick={() => setOpen(false)}
+          />
+        )}
+        <nav
+          className="primary-links side-nav"
+          aria-label={t("Main navigation")}
+        >
+          {links(primary)}
+        </nav>
+        <aside
+          ref={menu}
+          className="workspace-navigation"
+          role={mobile ? "dialog" : undefined}
+          aria-modal={mobile && open ? true : undefined}
+          inert={mobile && !open}
+          aria-hidden={mobile && !open ? true : undefined}
+          aria-label={t("More")}
+        >
+          <div className="mobile-menu-heading">
+            <Brand />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t("Close menu")}
+              onClick={() => setOpen(false)}
+            >
+              <X size={20} />
+            </Button>
+          </div>
+          <nav className="top-nav" aria-label={t("More")}>
+            <div className="top-nav-group">
+              <button
+                className={
+                  "top-nav-trigger " +
+                  (secondary.some((item) => item.path === current?.path)
+                    ? "current-group"
+                    : "")
+                }
+                aria-expanded={activeGroup === "more"}
+                aria-controls="more-navigation"
+                onClick={() => setActiveGroup(activeGroup ? null : "more")}
+              >
+                {t("More")}
+                <ChevronDown size={15} />
+              </button>
+              <div
+                className="top-dropdown"
+                id="more-navigation"
+                hidden={!mobile && activeGroup !== "more"}
+                onBlur={(event) => {
+                  if (
+                    !mobile &&
+                    !event.currentTarget.parentElement?.contains(
+                      event.relatedTarget as Node,
+                    )
+                  )
+                    setActiveGroup(null);
+                }}
+              >
+                {links(secondary)}
+              </div>
+            </div>
+          </nav>
+        </aside>
+        {mobile && (
           <Button
             className="top-mobile-toggle"
             variant="ghost"
-            size="icon"
-            aria-label={t("Open menu")}
+            aria-label={t("More")}
             aria-expanded={open}
             onClick={() => setOpen(true)}
           >
-            <Menu size={22} />
+            <Menu size={20} />
+            <span>{t("More")}</span>
           </Button>
-        </div>
-      </header>
+        )}
+      </div>
       <div className="main-shell">
-        <div className="topbar workspace-context">
-          <div className="breadcrumb">
-            HOMORA <ChevronRight size={14} />
-            <strong>{t(current?.name || "Dashboard")}</strong>
-          </div>
-          <div className="context-switches">
-            <select
-              aria-label={t("Organization")}
-              value={w.orgId}
-              onChange={(e) => w.setOrgId(e.target.value)}
-            >
-              {w.members.map((m) => (
-                <option key={m.org_id} value={m.org_id}>
-                  {m.organizations?.name}
-                </option>
-              ))}
-            </select>
-            <select
-              className="property-switch"
-              aria-label={t("Properties")}
-              value={w.propertyId}
-              onChange={(e) => w.setPropertyId(e.target.value)}
-            >
-              <option value="">{t("All properties")}</option>
-              {w.properties.map((p) => (
-                <option value={p.id} key={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
         <main id="main" className="content" tabIndex={-1}>
           <div className="page-heading">
             <div>

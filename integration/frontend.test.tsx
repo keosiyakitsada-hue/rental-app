@@ -36,7 +36,7 @@ function fill(
   });
 }
 function navigate(name: string) {
-  const nav = document.querySelector(".top-nav") as HTMLElement;
+  const nav = document.querySelector(".primary-navigation") as HTMLElement;
   const target = Array.from(nav.querySelectorAll<HTMLAnchorElement>("a")).find(
     (link) => link.getAttribute("aria-label") === name,
   )!;
@@ -91,11 +91,27 @@ describe("React UI connected to real local Supabase services", () => {
       { timeout: 15000 },
     );
     await verifyEmail(sb, `ui-owner-${marker}@homora.test`);
-    await screen.findByRole(
-      "heading",
-      { name: "Complete setup" },
-      { timeout: 15000 },
-    );
+    try {
+      await screen.findByRole(
+        "heading",
+        { name: "Complete setup" },
+        { timeout: 15000 },
+      );
+    } catch (error) {
+      console.error(
+        "Onboarding query states",
+        cache
+          .getQueryCache()
+          .getAll()
+          .map((query) => ({
+            key: query.queryKey,
+            status: query.state.status,
+            fetchStatus: query.state.fetchStatus,
+            error: query.state.error?.message,
+          })),
+      );
+      throw error;
+    }
     fireEvent.click(screen.getByRole("button", { name: "Complete setup" }));
     await screen.findByRole(
       "heading",
@@ -104,10 +120,9 @@ describe("React UI connected to real local Supabase services", () => {
     );
     await waitFor(() =>
       expect(
-        within(document.querySelector(".top-nav") as HTMLElement).getByRole(
-          "link",
-          { name: "Dashboard" },
-        ),
+        within(
+          document.querySelector(".primary-navigation") as HTMLElement,
+        ).getByRole("link", { name: "Dashboard" }),
       ).toHaveAttribute("aria-current", "page"),
     );
     navigate("Properties");
@@ -137,9 +152,9 @@ describe("React UI connected to real local Supabase services", () => {
     fill("Monthly rent", "1000000", dialog);
     fireEvent.click(dialog.getByRole("button", { name: "Save" }));
     await modalSaved();
-    navigate("Tenants");
-    fireEvent.click(await screen.findByRole("button", { name: "Add" }));
-    dialog = within(screen.getByRole("dialog"));
+    navigate("Dashboard");
+    fireEvent.click(await screen.findByRole("link", { name: "Add tenant" }));
+    dialog = within(await screen.findByRole("dialog"));
     const room = await success(
       sb.from("rooms").select("id").eq("property_id", selected.id).single(),
     );
@@ -172,6 +187,19 @@ describe("React UI connected to real local Supabase services", () => {
     await modalSaved();
     await screen.findByText("Partial");
     await screen.findByText("565,000");
+    navigate("Dashboard");
+    await screen.findByRole("link", { name: "Add tenant" });
+    const dashboard = document.querySelector(
+      ".approved-dashboard",
+    ) as HTMLElement;
+    expect(
+      within(dashboard)
+        .getByText("Recorded payments this month")
+        .closest(".kpi"),
+    ).toHaveTextContent("500,000");
+    expect(
+      within(dashboard).getByText("Outstanding").closest(".kpi"),
+    ).toHaveTextContent("565,000");
     navigate("Payments");
     fireEvent.click(await screen.findByRole("button", { name: "Receipt" }));
     expect(screen.getByRole("dialog")).toHaveTextContent("ໃບຮັບເງິນ");

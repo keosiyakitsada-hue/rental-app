@@ -1,7 +1,8 @@
-import { DashboardIntro } from "../components/dashboard-intro";
+export { DashboardPage } from "./dashboard";
+import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Plus, Pencil, DoorOpen, Building2, Users, Wallet } from "lucide-react";
+import { Plus, Pencil, DoorOpen, Building2, Users } from "lucide-react";
 import {
   useWorkspace,
   useRooms,
@@ -10,9 +11,8 @@ import {
 } from "../lib/workspace";
 import { sb, result } from "../lib/supabase";
 import type { Row } from "../lib/schema";
-import { usePayments, invoiceBalance } from "../lib/finance";
 import { money, today } from "../lib/utils";
-import { Panel, Empty, Loading, ErrorBox, Notice } from "../components/common";
+import { Panel, Empty, Loading, ErrorBox } from "../components/common";
 import { DataForm, type FormField } from "../components/data-form";
 import { Dialog } from "../components/ui/dialog";
 import { Button } from "../components/ui/button";
@@ -351,7 +351,10 @@ export function TenantsPage() {
   const w = useWorkspace();
   const q = useTenants(),
     rooms = useRooms();
-  const [open, setOpen] = useState(false),
+  const [searchParams] = useSearchParams();
+  const [open, setOpen] = useState(
+      () => w.canWrite && searchParams.get("add") === "1",
+    ),
     [error, setError] = useState<unknown>(null),
     [ending, setEnding] = useState<string | null>(null),
     [pending, setPending] = useState(false);
@@ -501,145 +504,6 @@ export function TenantsPage() {
           </Button>
         </div>
       </Dialog>
-    </>
-  );
-}
-export function DashboardPage() {
-  const { t } = useTranslation();
-  const w = useWorkspace();
-  const rooms = useRooms(),
-    invoices = useInvoices(),
-    payments = usePayments();
-  if (
-    rooms.isPending ||
-    (["owner", "manager"].includes(w.role) &&
-      (invoices.isPending || (w.upgraded && payments.isPending)))
-  )
-    return <Loading />;
-  if (rooms.error || invoices.error || payments.error)
-    return <ErrorBox error={rooms.error || invoices.error || payments.error} />;
-  const list = rooms.data || [],
-    inv = invoices.data || [],
-    occupied = list.filter((r) => r.status === "occupied");
-  const finance = ["owner", "manager"].includes(w.role);
-  const kpis = [
-    ...(finance
-      ? [
-          {
-            name: "Expected rent",
-            value: money(occupied.reduce((s, r) => s + r.rent_lak, 0)),
-            unit: "LAK",
-            color: "blue",
-            icon: Wallet,
-          },
-          {
-            name: "Paid invoices this month",
-            value: money(
-              inv
-                .filter(
-                  (i) =>
-                    i.status === "paid" &&
-                    i.month.startsWith(today().slice(0, 7)),
-                )
-                .reduce((s, i) => s + i.total_lak, 0),
-            ),
-            unit: "LAK",
-            color: "green",
-            icon: ReceiptIcon,
-          },
-          {
-            name: "Outstanding",
-            value: money(
-              inv.reduce((s, i) => s + invoiceBalance(i, payments.data), 0),
-            ),
-            unit: "LAK",
-            color: "red",
-            icon: Wallet,
-          },
-        ]
-      : []),
-    {
-      name: "Occupancy",
-      value: list.length
-        ? String(Math.round((occupied.length / list.length) * 100))
-        : "0",
-      unit: "%",
-      color: "purple",
-      icon: Users,
-    },
-    {
-      name: "Vacant",
-      value: String(list.length - occupied.length),
-      unit: "Rooms",
-      color: "amber",
-      icon: DoorOpen,
-    },
-  ];
-  return (
-    <>
-      <DashboardIntro finance={finance} />
-      <div className="kpi-grid">
-        {kpis.map((k) => (
-          <div key={k.name} className={"kpi " + k.color}>
-            <div className="kpi-icon">
-              <k.icon size={21} />
-            </div>
-            <span>{t(k.name)}</span>
-            <strong>
-              {k.value} <small>{t(k.unit)}</small>
-            </strong>
-          </div>
-        ))}
-      </div>
-      <div className="dashboard-grid">
-        <Panel title={t("Room overview")}>
-          <div className="occupancy-chart">
-            <div
-              className="donut"
-              style={
-                {
-                  "--occupancy": `${list.length ? (occupied.length / list.length) * 100 : 0}%`,
-                } as React.CSSProperties
-              }
-            >
-              <div>
-                <strong>{list.length}</strong>
-                <small>{t("Total rooms")}</small>
-              </div>
-            </div>
-            <div className="legend">
-              <p>
-                <i className="dot green" />
-                {t("Occupied")}
-                <b>{occupied.length}</b>
-              </p>
-              <p>
-                <i className="dot amber" />
-                {t("Vacant")}
-                <b>{list.length - occupied.length}</b>
-              </p>
-            </div>
-          </div>
-        </Panel>
-        {finance ? (
-          <Panel title={t("Recent invoices")}>
-            <InvoiceRows invoices={inv.slice(0, 6)} />
-          </Panel>
-        ) : (
-          <Panel title={t("Properties")}>
-            {w.properties.map((p) => (
-              <p key={p.id}>{p.name}</p>
-            ))}
-          </Panel>
-        )}
-      </div>
-      {!w.upgraded && (
-        <Notice>
-          {t(
-            "Backend update required for this feature. Existing records remain available.",
-          )}
-        </Notice>
-      )}
     </>
   );
 }

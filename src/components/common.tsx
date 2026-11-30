@@ -1,12 +1,17 @@
 import { useTranslation } from "react-i18next";
-import { Building2, LoaderCircle, Inbox, AlertCircle } from "lucide-react";
+import { LoaderCircle, Inbox, AlertCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "./ui/button";
 export function Brand() {
   return (
     <div className="brand">
       <span className="brand-icon">
-        <Building2 size={24} />
+        <img
+          src={import.meta.env.BASE_URL + "logo.svg"}
+          alt=""
+          width={40}
+          height={40}
+        />
       </span>
       <span className="brand-text">
         HOMORA<small>PROPERTY MANAGEMENT</small>

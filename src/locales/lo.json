@@ -203,5 +203,21 @@
   "Confirm revoke access?": "ຢືນຢັນຖອນສິດບໍ?",
   "Your property workspace": "ຈັດການຫ້ອງເຊົ່າຂອງທ່ານ",
   "A clear view of your rooms, tenants and rental income.": "ເບິ່ງພາບລວມຫ້ອງ, ຜູ້ເຊົ່າ ແລະລາຍຮັບຄ່າເຊົ່າໃນບ່ອນດຽວ.",
-  "Main navigation": "ເມນູຫຼັກ"
+  "Main navigation": "ເມນູຫຼັກ",
+  "More": "ເພີ່ມເຕີມ",
+  "Recorded payments over six months": "ຍອດຮັບເງິນທີ່ບັນທຶກໃນ 6 ເດືອນ",
+  "View monthly amounts": "ເບິ່ງຍອດແຕ່ລະເດືອນ",
+  "Recorded payments only, including partial payments. Laos time.": "ນັບສະເພາະຍອດຮັບເງິນທີ່ບັນທຶກ ລວມການຈ່າຍບາງສ່ວນ. ໃຊ້ເວລາລາວ.",
+  "No recorded payments in this period.": "ຍັງບໍ່ມີການຮັບເງິນທີ່ບັນທຶກໃນໄລຍະນີ້.",
+  "Unpaid invoices": "ບິນທີ່ຍັງຊຳລະບໍ່ຄົບ",
+  "Contracts ending within 30 days": "ສັນຍາຈະໝົດພາຍໃນ 30 ມື້",
+  "Open maintenance": "ວຽກສ້ອມແປງທີ່ຍັງບໍ່ສຳເລັດ",
+  "Recorded payments this month": "ຍອດຮັບເງິນເດືອນທີ່ເລືອກ",
+  "Add tenant": "ເພີ່ມຜູ້ເຊົ່າ",
+  "Recorded rental income": "ລາຍຮັບຄ່າເຊົ່າທີ່ບັນທຶກ",
+  "Room occupancy": "ອັດຕາການເຂົ້າພັກ",
+  "Other room statuses": "ຫ້ອງໃນສະຖານະອື່ນ",
+  "No rooms yet. Add your first property and rooms to get started.": "ຍັງບໍ່ມີຫ້ອງ. ເພີ່ມອາຄານ ແລະຫ້ອງເພື່ອເລີ່ມໃຊ້ງານ.",
+  "Needs attention": "ວຽກທີ່ຕ້ອງຕິດຕາມ",
+  "View all": "ເບິ່ງທັງໝົດ"
 }

@@ -1,0 +1,42 @@
+{
+  "origin": "http://127.0.0.1:4182",
+  "backend": "disposable local Supabase",
+  "checks": [
+    {
+      "width": 1440,
+      "primary_links": 7,
+      "document_overflow": false
+    },
+    {
+      "width": 1100,
+      "primary_links": 7,
+      "document_overflow": false
+    },
+    {
+      "width": 1099,
+      "primary_links": 7,
+      "document_overflow": false
+    },
+    {
+      "width": 768,
+      "primary_links": 7,
+      "document_overflow": false
+    },
+    {
+      "width": 390,
+      "primary_links": 7,
+      "document_overflow": false
+    },
+    {
+      "width": 320,
+      "primary_links": 7,
+      "document_overflow": false
+    }
+  ],
+  "desktop_more": "PASS",
+  "mobile_more": "PASS",
+  "add_tenant_dialog": "PASS",
+  "rooms_deep_link_reload": "PASS",
+  "page_errors": [],
+  "production_browser": "UNVERIFIED: public origin blocked by network policy"
+}

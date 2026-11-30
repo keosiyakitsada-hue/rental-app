@@ -4,7 +4,7 @@ React + TypeScript migration of the existing rental application, using its exist
 
 [ລາຍງານພາສາລາວ](docs/HANDOVER.lo.md)
 
-**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). The React top navigation, black-purple app theme and centered login form were deployed on 2026-11-30 from commit `4ddcf25`; Cloudflare API confirms 100% traffic on the new version. [UI changes and verification](docs/TOP-NAVIGATION-2026-11-30.lo.md), [deployment receipt](docs/top-navigation-deployment.json). Public visual/browser verification remains limited by the managed preview/network configuration.
+**Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). The approved dashboard exposes seven primary destinations, adds the original H/doorway identity, recorded-payment chart and actionable operational summaries. [UI changes and verification](docs/APPROVED-DASHBOARD-2026-11-30.lo.md), [deployment receipt](docs/approved-dashboard-deployment.json). Chromium verification uses disposable local Supabase; public-origin browser verification remains blocked by the environment network policy.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ The example contains the existing **public** project URL and publishable key, al
 
 `VITE_BANK_INFO` must contain verified receiving-bank instructions before subscription slip submission is enabled. The previous source had a placeholder account; no bank details have been invented.
 
-The UI defaults to Lao. The language switch, organization selection and per-organization property selection persist locally. Main navigation now uses top dropdown groups on desktop and an accordion drawer on smaller screens. Existing `rm_lang`, `rm_side` and `rm_org` preferences are read for compatibility. Supabase's existing session storage key is unchanged.
+The UI defaults to Lao. The language switch, organization selection and per-organization property selection persist locally. Seven primary destinations remain visible on desktop and mobile. Secondary destinations use More, with role filtering and an accessible mobile drawer. Existing `rm_lang`, `rm_side` and `rm_org` preferences are read for compatibility. Supabase's existing session storage key is unchanged.
 
 ## Database compatibility and rollout
 
@@ -78,7 +78,7 @@ Browser tests are included but **were not executed** in this environment because
 
 `npm run build` outputs `dist/`. Hosting needs HTTPS and an SPA fallback that serves `index.html` for app routes. To host at `/rental-app/`, build with `VITE_BASE_PATH=/rental-app/` and configure the same base in Auth redirect URLs. A regular static file host without fallback will return 404 when refreshing `/rooms`, `/reset` or `/invite`.
 
-Production deployment and Vercel build/SPA configuration are now installed; see the deployment report above. This app does not require a frontend server secret. Reports load Recharts separately; React, Supabase and form dependencies have separate cacheable chunks. Noto Sans Lao is bundled locally instead of relying on font CDNs.
+Cloudflare Workers assets and SPA fallback are configured; see the deployment report above. This app does not require a frontend server secret. Reports load Recharts separately; React, Supabase and form dependencies have separate cacheable chunks. Noto Sans Lao is bundled locally instead of relying on font CDNs.
 
 ## Source layout
 
