@@ -1,0 +1,56 @@
+{
+  "hoverChecks": [
+    {
+      "selector": ".primary-links a[aria-current=\"page\"]",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.035,
+      "restores": true
+    },
+    {
+      "selector": ".primary-links a:not([aria-current])",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.035,
+      "restores": true
+    },
+    {
+      "selector": ".dashboard-toolbar .btn",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.035,
+      "restores": true
+    },
+    {
+      "selector": ".dashboard-tasks > a",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.015,
+      "restores": true
+    },
+    {
+      "selector": ".dashboard-view-all",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.035,
+      "restores": true
+    },
+    {
+      "selector": ".top-nav-trigger",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.035,
+      "restores": true
+    },
+    {
+      "selector": ".language button[aria-pressed=\"true\"]",
+      "white_background": true,
+      "dark_text": true,
+      "scale": 1.035,
+      "restores": true
+    }
+  ],
+  "reduced_motion": "PASS",
+  "keyboard_focus": "PASS",
+  "backend": "disposable local Supabase"
+}

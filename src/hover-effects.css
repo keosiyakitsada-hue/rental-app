@@ -1,0 +1,111 @@
+/* Shared interactive feedback. Layout dimensions stay fixed while the target grows. */
+@media screen {
+  :is(.top-navigation, .auth-shell, .portal, .dialog-content)
+    :is(
+      .btn,
+      .language button,
+      .primary-links.side-nav .nav-item,
+      .top-dropdown .nav-item,
+      .top-nav-trigger,
+      .dashboard-tasks > a,
+      .dashboard-view-all
+    ) {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      scale 180ms ease;
+    transform-origin: center;
+  }
+  :is(.top-navigation, .auth-shell, .portal, .dialog-content)
+    :is(
+      .btn,
+      .language button,
+      .primary-links.side-nav .nav-item,
+      .top-dropdown .nav-item,
+      .top-nav-trigger,
+      .dashboard-tasks > a,
+      .dashboard-view-all
+    ):not(:disabled):not([aria-disabled="true"]):focus-visible {
+    background: #fff;
+    color: #17131e;
+    border-color: #fff;
+    outline: 2px solid #b994ff;
+    outline-offset: 3px;
+  }
+  :is(.top-navigation, .auth-shell, .portal, .dialog-content)
+    :is(
+      .btn,
+      .language button,
+      .primary-links.side-nav .nav-item,
+      .top-dropdown .nav-item,
+      .top-nav-trigger,
+      .dashboard-tasks > a,
+      .dashboard-view-all
+    ):not(:disabled):not([aria-disabled="true"]):focus-visible
+    :is(span, b, strong, small, svg) {
+    color: inherit;
+  }
+  .dashboard-view-all {
+    padding: 5px 7px;
+    border-radius: 6px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.top-navigation, .auth-shell, .portal, .dialog-content)
+      :is(
+        .btn,
+        .language button,
+        .primary-links.side-nav .nav-item,
+        .top-dropdown .nav-item,
+        .top-nav-trigger,
+        .dashboard-tasks > a,
+        .dashboard-view-all
+      ):not(:disabled):not([aria-disabled="true"]):hover {
+      background: #fff;
+      color: #17131e;
+      border-color: #fff;
+      scale: var(--hover-scale, 1.035);
+      box-shadow: 0 5px 18px #0003;
+    }
+    :is(.top-navigation, .auth-shell, .portal, .dialog-content)
+      :is(
+        .btn,
+        .language button,
+        .primary-links.side-nav .nav-item,
+        .top-dropdown .nav-item,
+        .top-nav-trigger,
+        .dashboard-tasks > a,
+        .dashboard-view-all
+      ):not(:disabled):not([aria-disabled="true"]):hover
+      :is(span, b, strong, small, svg) {
+      color: inherit;
+    }
+    .top-navigation .dashboard-tasks > a {
+      --hover-scale: 1.015;
+    }
+    .top-navigation .dashboard-tasks > a:is(:hover, :focus-visible) .task-icon {
+      background: #17131e0c;
+      color: #17131e;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.top-navigation, .auth-shell, .portal, .dialog-content)
+      :is(
+        .btn,
+        .language button,
+        .primary-links.side-nav .nav-item,
+        .top-dropdown .nav-item,
+        .top-nav-trigger,
+        .dashboard-tasks > a,
+        .dashboard-view-all
+      ) {
+      transition: none;
+      --hover-scale: 1;
+    }
+    .top-navigation .dashboard-tasks > a:hover {
+      --hover-scale: 1;
+    }
+  }
+}
