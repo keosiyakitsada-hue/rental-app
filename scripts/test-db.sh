@@ -10,6 +10,17 @@ for attempt in {1..40}; do
  sleep 1
 done
 docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < supabase/tests/baseline.sql
+# Bare Postgres has no Storage service. Provide only the bucket configuration
+# relation needed by migrations; real upload behavior belongs to integration QA.
+docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+create schema if not exists storage;
+create table if not exists storage.buckets (
+ id text primary key,
+ public boolean not null default false,
+ file_size_limit bigint,
+ allowed_mime_types text[]
+);
+SQL
 for migration in supabase/migrations/*.sql; do
  docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 < "$migration"
  if [[ "$migration" == *homora_security_and_operations.sql || "$migration" == *homora_subscription_scope.sql ]]; then

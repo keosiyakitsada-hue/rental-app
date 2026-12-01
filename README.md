@@ -6,6 +6,10 @@ React + TypeScript migration of the existing rental application, using its exist
 
 **Production hosting: Cloudflare Workers.** [Open HOMORA](https://homora-rental-app.keosiyakitsada.workers.dev). Source release `6f69be4` adds public [Terms](https://homora-rental-app.keosiyakitsada.workers.dev/terms) and [Privacy](https://homora-rental-app.keosiyakitsada.workers.dev/privacy), detailed Lao/English drafts and recipient-confirmed subscription submission. Cloudflare confirms 100% traffic on the deployed version. Commercial policies remain drafts and the payment form remains disabled until the operator supplies the missing public business information. [Readiness and review copies](docs/LEGAL-READINESS-2026-12-01.lo.md), [deployment receipt](docs/legal-readiness-deployment.json). Local Chromium and real local Supabase flows are verified; public-origin browser verification remains blocked by the environment network policy. The approved dashboard, direct primary navigation and hover effects remain in place.
 
+## Detailed backend audit — 2026-12-01
+
+[Audit report in Lao](docs/DETAILED-AUDIT-2026-12-01.lo.md), [93-check evidence](docs/detailed-audit-2026-12-01.json). Two production hardening fixes were applied and all synthetic fixtures rolled back. Full browser/Auth/Storage HTTP, load, restore and monitoring verification remain incomplete because the Cloud execution environment failed. This is not production-readiness certification.
+
 ## Run locally
 
 Use Node.js 24 LTS and npm. Package versions are pinned in `package-lock.json`.
@@ -25,7 +29,7 @@ The UI defaults to Lao. The language switch, organization selection and per-orga
 
 ## Database compatibility and rollout
 
-The original backend is `rental_saas` (`hotmvdyexbhuygxhecjz`). Only schema/security metadata and aggregate integrity checks were read during this task; no live business records were changed. An initial migration attempt was blocked. After the user explicitly authorized the phase-one tables/RPC/RLS/trigger changes, phase one was applied as version `20261128113248`. Existing business-table row counts are unchanged. The follow-up `20261128120229_homora_subscription_scope` privacy repair is also applied. The billing cutover remains pending. Metadata recovery references are available; no full database/Auth/Storage backup is claimed. Its migration history was empty at inspection time.
+The original backend is `rental_saas` (`hotmvdyexbhuygxhecjz`). Schema/security metadata, aggregate checks and rollback-only SQL role/RPC tests have been examined; existing business records were preserved. An initial migration attempt was blocked. After the user explicitly authorized the phase-one tables/RPC/RLS/trigger changes, phase one was applied as version `20261128113248`. Existing business-table row counts are unchanged. The follow-up `20261128120229_homora_subscription_scope` privacy repair is also applied. The billing cutover and server-side slip restrictions were applied as migration `20261201104341` on 2026-12-01; direct invoice/meter writes are now revoked and React billing uses its transaction RPCs. Metadata recovery references are available; no full database/Auth/Storage backup is claimed. Its migration history was empty at inspection time.
 
 `supabase/migrations/20261128113248_homora_security_and_operations.sql` is an incremental migration over that existing schema. The separate `supabase/release/20261128113433_homora_atomic_billing_cutover.sql` revokes direct meter/invoice writes **only when the React frontend is released**. Do not apply that cutover while the legacy app is still the only frontend. The first migration preserves legacy billing calls, verified in the compatibility suite.
 

@@ -1,0 +1,707 @@
+{
+  "date": "2026-12-01",
+  "project_ref": "hotmvdyexbhuygxhecjz",
+  "source_commit_reviewed": "c0ef5ca099cfff2de84ad3458d1397ab44d1a279",
+  "test_method": "Production PostgreSQL role/RLS/RPC tests in a single rollback-only subtransaction. auth.users fixtures and simulated JWT claims; not browser or Auth HTTP sign-in.",
+  "checks_passed": 93,
+  "checks_total": 93,
+  "fixtures_rolled_back": true,
+  "counts_before": {
+    "rooms": 3,
+    "tenants": 0,
+    "invoices": 0,
+    "payments": 0,
+    "auth_users": 3,
+    "slip_objects": 0,
+    "organizations": 2,
+    "meter_readings": 0
+  },
+  "counts_after": {
+    "rooms": 3,
+    "tenants": 0,
+    "invoices": 0,
+    "payments": 0,
+    "auth_users": 3,
+    "slip_objects": 0,
+    "organizations": 2,
+    "meter_readings": 0
+  },
+  "applied_migration": {
+    "version": "20261201104341",
+    "name": "homora_billing_cutover_and_slip_limits",
+    "result": "success",
+    "changes": [
+      "Revoke direct invoice/meter INSERT UPDATE DELETE from authenticated and anon; preserve transactional RPC access",
+      "Keep slips bucket private; cap uploads at 5242880 bytes and allow JPEG PNG WebP MIME types"
+    ]
+  },
+  "tests": [
+    {
+      "name": "A sees own room",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "A cannot read B room",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "A cannot read B tenant",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "A cannot read B invoice",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "A cannot read B subscription",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "A cannot query another org subscription state",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "A cannot insert room into B",
+      "pass": true,
+      "error": "property does not belong to organization",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "A cannot link B property to A room",
+      "pass": true,
+      "error": "property does not belong to organization",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "A cannot move own room to B",
+      "pass": true,
+      "error": "organization is immutable",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Invoice arithmetic exact 1065000",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Reject non-first-day invoice month",
+      "pass": true,
+      "error": "invalid meter values",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Reject decreasing meter reading",
+      "pass": true,
+      "error": "invalid meter values",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Duplicate invoice rejected atomically",
+      "pass": true,
+      "error": "duplicate key value violates unique constraint \"meter_readings_room_id_month_key\"",
+      "actual": null,
+      "sqlstate": "23505"
+    },
+    {
+      "name": "Only one reading after duplicate request",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Wrong previous reading rejected",
+      "pass": true,
+      "error": "previous readings have changed",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Cross-org invoice RPC rejected",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Record partial receipt",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Partial payment leaves invoice unpaid",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Same request is idempotent",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Retry did not duplicate receipt",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Conflicting retry rejected",
+      "pass": true,
+      "error": "request already used",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Overpayment rejected",
+      "pass": true,
+      "error": "amount exceeds balance",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Zero payment rejected",
+      "pass": true,
+      "error": "invalid payment",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Invalid payment method rejected",
+      "pass": true,
+      "error": "invalid payment",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Missing idempotency key rejected",
+      "pass": true,
+      "error": "invalid payment",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Direct invoice tampering denied",
+      "pass": true,
+      "error": "permission denied for table invoices",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Direct reading tampering denied",
+      "pass": true,
+      "error": "permission denied for table meter_readings",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Direct receipt insertion denied",
+      "pass": true,
+      "error": "permission denied for table payments",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Direct receipt deletion denied",
+      "pass": true,
+      "error": "permission denied for table payments",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Settle remaining balance",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Invoice paid only at exact full total",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Retry after settlement remains idempotent",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "New payment on settled invoice rejected",
+      "pass": true,
+      "error": "invoice already paid",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Cannot self-add platform admin",
+      "pass": true,
+      "error": "new row violates row-level security policy for table \"platform_admins\"",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Cannot change owner membership",
+      "pass": true,
+      "error": "cannot change owner",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Owner cannot approve subscription",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "One active tenant enforced",
+      "pass": true,
+      "error": "duplicate key value violates unique constraint \"one_active_tenant_per_room\"",
+      "actual": null,
+      "sqlstate": "23505"
+    },
+    {
+      "name": "Confirmed reservation created",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Overlap reservation rejected",
+      "pass": true,
+      "error": "reservation overlaps",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Adjacent reservation accepted",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Staff sees own org rooms",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Staff cannot read invoices",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Staff cannot read receipts",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Staff cannot read tenant personal records",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Staff cannot record payment RPC",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Staff cannot create invitations",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Staff cannot self-promote",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Manager sees own invoice",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Manager cannot read other org invoice",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Manager cannot alter membership",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Manager cannot approve subscription",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Forged user_metadata owner grants no membership",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Wrong email cannot redeem invitation",
+      "pass": true,
+      "error": "invitation invalid or expired",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Unknown user cannot bill org",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Tenant accepts matching confirmed-email invitation",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Invitation replay denied",
+      "pass": true,
+      "error": "invitation invalid or expired",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Tenant sees own invoice",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Tenant sees own two receipts",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Tenant cannot see other org invoice",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Tenant cannot create org by onboarding",
+      "pass": true,
+      "error": "invited tenant cannot create organization",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Tenant cannot record receipt",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Ending tenancy updates room vacant",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Room is vacant after move-out",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Ended tenancy loses invoice access immediately",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Ended tenancy loses receipt access immediately",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Cross-org contract tenant rejected",
+      "pass": true,
+      "error": "tenant and room do not match",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Cross-org deposit rejected",
+      "pass": true,
+      "error": "tenant does not belong to organization",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Negative expense rejected",
+      "pass": true,
+      "error": "new row for relation \"expenses\" violates check constraint \"expenses_amount_lak_check\"",
+      "actual": null,
+      "sqlstate": "23514"
+    },
+    {
+      "name": "Maintenance room/property mismatch rejected",
+      "pass": true,
+      "error": "room and property do not match",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Valid maintenance creation succeeds",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Maintenance creates owner notification",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Invalid reservation range rejected",
+      "pass": true,
+      "error": "range lower bound must be less than or equal to range upper bound",
+      "actual": null,
+      "sqlstate": "22000"
+    },
+    {
+      "name": "Owner cannot reject subscription as platform admin",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Invalid invitation role rejected",
+      "pass": true,
+      "error": "invalid invitation",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Cannot overwrite another user profile",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Unconfirmed recipient metadata cannot be forged",
+      "pass": true,
+      "error": "invalid subscription submission",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Subscription underpayment rejected",
+      "pass": true,
+      "error": "invalid subscription submission",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Expired subscription remains readable to owner",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Expired subscription cannot generate invoice",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Expired subscription cannot record payment",
+      "pass": true,
+      "error": "forbidden",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Expired subscription cannot add room",
+      "pass": true,
+      "error": "subscription expired",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Expired subscription cannot add property",
+      "pass": true,
+      "error": "new row violates row-level security policy for table \"properties\"",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Owner can revoke staff after expiry",
+      "pass": true,
+      "error": null,
+      "actual": "",
+      "sqlstate": null
+    },
+    {
+      "name": "Revoked staff membership gone",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Revoked staff loses room access immediately",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Slip bucket private with 5MB JPEG PNG WebP restriction",
+      "pass": true
+    },
+    {
+      "name": "Rooms can be added up to actual Free plan quota",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Sixth room rejected by five-room quota",
+      "pass": true,
+      "error": "room limit reached for plan",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Quota rejection did not leave extra room",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Onboarding cannot be repeated for another trial",
+      "pass": true,
+      "error": "already onboarded",
+      "actual": null,
+      "sqlstate": "P0001"
+    },
+    {
+      "name": "Second organization does not receive another trial",
+      "pass": true,
+      "error": null,
+      "actual": "true",
+      "sqlstate": null
+    },
+    {
+      "name": "Anonymous direct room access denied",
+      "pass": true,
+      "error": "permission denied for table rooms",
+      "actual": null,
+      "sqlstate": "42501"
+    },
+    {
+      "name": "Anonymous billing RPC execution denied",
+      "pass": true,
+      "error": "permission denied for function generate_invoice",
+      "actual": null,
+      "sqlstate": "42501"
+    }
+  ],
+  "remaining": {
+    "browser_production": "NOT RUN: Cloud environment offline, repository_not_found_or_inaccessible",
+    "full_local_suite_build": "NOT RERUN: no usable execution environment; previous 46 local checks are historical",
+    "storage_upload_transport": "NOT RUN: bucket configuration verified by SQL; actual Storage HTTP rejection not tested",
+    "concurrency_network_interruption": "NOT RUN this round: sequential SQL retry checks do not prove simultaneous HTTP behavior",
+    "load_soak": "NOT RUN",
+    "backup_restore": "NOT RUN",
+    "monitoring_alert_delivery": "NOT VERIFIED",
+    "compromised_password_protection": "DISABLED per Supabase security check",
+    "legal_bank_readiness": "Still awaiting operator details; commercial collection remains disabled in the frontend"
+  },
+  "production_log_observation": {
+    "window": "Default last 24 hours when queried",
+    "edge_requests": 221,
+    "edge_http_statuses": {
+      "200": 221
+    },
+    "caveat": "Small observational sample, not a load test or proof of browser/business workflow. One PostgreSQL LOG event SQLSTATE 08006 observed; cause not established."
+  }
+}
